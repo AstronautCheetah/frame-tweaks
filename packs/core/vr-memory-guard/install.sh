@@ -57,6 +57,14 @@ MemorySwapMax=256M"
 # so when memory runs out anyway the kernel stops an app before SteamVR.)
 dropin steamvr.service "[Service]
 OOMScoreAdjust=100"
+# Steam starts each game in a scope of its own, app-steam-app<id>-<number>.scope, which systemd
+# puts in app.slice, inside the apps' limit: there a game shares it with every Flatpak app and is
+# stopped mid-load (a fighting game at about 6 GB, while Steam's own windows took 4). This
+# drop-in, for every scope whose name starts app-steam-, moves games to a slice of their own,
+# outside the apps' limit, as the guard means: memory is kept free for VR and the game. (A dash in
+# its name would make it a slice inside another, as app-ftmirror.slice is inside app.slice.)
+dropin app-steam-.scope "[Scope]
+Slice=games.slice"
 # The apps' drop-ins, then daemon-reload (for the ones above too) and the apps open now.
 "$BIN/vr-memory-guard-tool" apply || exit 1
 

@@ -98,6 +98,16 @@ class VrMemoryGuard(Base):
         self.run_script("uninstall.sh")
         self.assertFalse((self.units / "app-ftmirror.slice.d").exists())
 
+    def test_steam_games_run_outside_the_apps_limit(self):
+        """Steam starts each game in app-steam-app<id>-<n>.scope, which systemd puts in app.slice:
+        within the Flatpak apps' limit, where a game was stopped while loading. A prefix drop-in
+        moves them to a slice of their own; uninstall takes it away."""
+        self.run_script("install.sh")
+        self.assertIn("Slice=games.slice", self.dropin("app-steam-.scope"))
+        self.assertNotIn("Memory", self.dropin("app-steam-.scope"))
+        self.run_script("uninstall.sh")
+        self.assertFalse((self.units / "app-steam-.scope.d").exists())
+
     def test_running_slice_and_firefox_are_set_at_once(self):
         self.run_script("install.sh")
         log = self.calls.read_text()

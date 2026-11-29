@@ -19,8 +19,8 @@ icon: {theme: security-high}
 changes: >-
   `~/.config/frame-tweaks/vr-memory-guard.conf` and `vr-memory-guard-apps.conf`,
   `vr-memory-guard-tool` in `~/.local/bin`, and systemd drop-ins for your Flatpak apps (each app
-  with a limit of its own too), SteamVR, Dictation's services and Android Mirror's slice in
-  `~/.config/systemd/user/`
+  with a limit of its own too), SteamVR, Steam's games, Dictation's services and Android Mirror's
+  slice in `~/.config/systemd/user/`
 access: Sets memory limits on your own systemd services (no root)
 survives_updates: Yes (everything is in your home folder)
 undo: "`./install.sh uninstall vr-memory-guard` (keeps your limits files)"
@@ -61,8 +61,9 @@ time it starts.
   SteamVR.
 
 **Not limited:** games you start from Steam, and the desktop itself with its own programs
-(Discover, Konsole, Dolphin and the like). They run in Steam's session, with SteamVR, and how
-much memory they need is up to Valve and the game's developers.
+(Discover, Konsole, Dolphin and the like). They run in Steam's session, with SteamVR (games in a
+slice of their own, `games.slice`), and how much memory they need is up to Valve and the game's
+developers.
 
 ## Settings
 **In the Frame Tweaks window:** once it's installed, **📊 Memory limits** on its row opens a page
@@ -116,8 +117,11 @@ place of Firefox's line.
 ## How it works
 - Each Flatpak app runs in its own systemd scope (`app-flatpak-<id>-<number>.scope`), in the
   slice `app.slice`. A few small background services share that slice and its limit (SteamOS's
-  manager and portals, Frame Tweaks' VR dashboard helper); everything else, Steam and its games
-  included, runs in `session.slice`, which isn't limited. A drop-in gives the slice a `MemoryMax`, and one for
+  manager and portals, Frame Tweaks' VR dashboard helper); everything else, Steam included, runs in
+  `session.slice`, which isn't limited. Steam starts each game in a scope of its own
+  (`app-steam-app<id>-<number>.scope`) that systemd would put in `app.slice` too, within the apps'
+  limit; a drop-in for the scope name prefix `app-steam-` moves games to `games.slice`, which
+  isn't limited either. A drop-in gives the slice a `MemoryMax`, and one for
   the scope name prefix of each app with a limit of its own (`app-flatpak-org.mozilla.firefox-`
   for Firefox) gives every copy of that app its own. Apply also sets the running slice and those
   apps at once (`systemctl --user set-property --runtime`), because a running slice doesn't take a
@@ -148,7 +152,7 @@ place of Firefox's line.
 ## What it changes
 
 - **Survives SteamOS updates:** Yes (everything is in your home folder)
-- **Changes:** `~/.config/frame-tweaks/vr-memory-guard.conf` and `vr-memory-guard-apps.conf`, `vr-memory-guard-tool` in `~/.local/bin`, and systemd drop-ins for your Flatpak apps (each app with a limit of its own too), SteamVR, Dictation's services and Android Mirror's slice in `~/.config/systemd/user/`
+- **Changes:** `~/.config/frame-tweaks/vr-memory-guard.conf` and `vr-memory-guard-apps.conf`, `vr-memory-guard-tool` in `~/.local/bin`, and systemd drop-ins for your Flatpak apps (each app with a limit of its own too), SteamVR, Steam's games, Dictation's services and Android Mirror's slice in `~/.config/systemd/user/`
 - **Unusual access:** Sets memory limits on your own systemd services (no root)
 - **Undo:** `./install.sh uninstall vr-memory-guard` (keeps your limits files)
 <!-- /generated:changes -->

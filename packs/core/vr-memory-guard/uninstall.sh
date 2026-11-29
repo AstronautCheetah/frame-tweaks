@@ -7,7 +7,7 @@ apps=()
 for d in "$UNITS"/app-flatpak-*-.scope.d; do
     [ -f "$d/$DROPIN" ] && apps+=("$(basename "$d" .d)")
 done
-for unit in app.slice "${apps[@]}" steamvr.service frame-tweaks-dictate-engine.service \
+for unit in app.slice "${apps[@]}" steamvr.service app-steam-.scope frame-tweaks-dictate-engine.service \
         frame-tweaks-dictate-button.service app-ftmirror.slice; do
     remove_files "$UNITS/$unit.d/$DROPIN"
     rmdir "$UNITS/$unit.d" 2>/dev/null || true

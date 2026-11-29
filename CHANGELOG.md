@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- **VR memory guard no longer stops Steam games:** Steam now starts each game in a scope of
+  its own inside the slice the guard limits for Flatpak apps, so a big game shared their limit and
+  was stopped while loading, just after its shaders. Games now run in a slice of their own,
+  outside that limit, as the guard always meant. Takes effect from the next game you start after
+  installing VR memory guard again.
+
 ## 0.8.0 (2026-11-26)
 
 ### Added
