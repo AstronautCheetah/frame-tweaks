@@ -9,19 +9,30 @@ as Steam's own "Sleep after" setting does on a Steam Deck but doesn't in the Fra
 
 "Idle" is SteamVR's own word for it: vrserver.txt logs the headset (device 0) entering and leaving standby, which
 happens a short while after it comes off your head. Settings: ~/.config/frame-tweaks/auto-sleep.conf."""
+import base64
 import datetime
 import glob
+import json
 import os
 import re
+import socket
+import struct
 import subprocess
 import sys
 import time
+import urllib.request
 
 CONF = os.path.expanduser("~/.config/frame-tweaks/auto-sleep.conf")
 VRSERVER_LOG = os.path.expanduser("~/.local/share/Steam/logs/vrserver.txt")
 AC_STATUS = "/run/deckardcharger/ac_status"         # SteamOS's charger service: Connected / Disconnected
 DEFAULTS = {"AUTO_SLEEP_BATTERY": "15", "AUTO_SLEEP_PLUGGED": "60", "AUTO_SLEEP_SSH": "no"}
 EVERY = 30
+DEVTOOLS = "127.0.0.1:8080"      # Steam's own DevTools port: the gamescope session starts Steam with -cef-enable-debugging
+# Steam's own Sleep (the power button, the Sleep entry): its UI store logs "Issuing Suspend Command", gets Steam
+# ready (PrepareForSystemSuspend) and only then suspends. "missing" when this Steam has no such store.
+STEAM_SLEEP = ("(() => { const s = window.SuspendResumeStore;"
+               " if (!s || typeof s.RequestSleep !== 'function') return 'missing';"
+               " s.RequestSleep(); return 'requested'; })()")
 # "Wed Nov 18 2026 20:36:41.887527 [Info] - 0 - entering standby": device 0 is the headset
 STANDBY = re.compile(r"^(\w{3} \w{3} +\d+ \d{4} \d\d:\d\d:\d\d)\.\d+ \[\w+\] - 0 - (entering|leaving) standby", re.M)
 
@@ -143,11 +154,78 @@ def decide(now, standby, battery, conf, vr_running=True, remote=(), blockers=(),
     return left, f"headset in standby {int(idle // 60)} min, {where}: sleeps after {limit} min"
 
 
-def suspend():
+def devtools_eval(expr, host=None, timeout=5):
+    """The value of expr in Steam's SharedJSContext page, over DevTools (a WebSocket, client side only); raises
+    OSError (or ValueError) when Steam, its port or the page isn't there."""
+    with urllib.request.urlopen(f"http://{host or DEVTOOLS}/json", timeout=timeout) as r:
+        url = next(t["webSocketDebuggerUrl"] for t in json.load(r)
+                   if t.get("title") == "SharedJSContext" and t.get("webSocketDebuggerUrl"))
+    hostport, path = url.split("://", 1)[1].split("/", 1)
+    h, port = hostport.rsplit(":", 1)
+    with socket.create_connection((h, int(port)), timeout=timeout) as s:
+        key = base64.b64encode(os.urandom(16)).decode()
+        s.sendall(f"GET /{path} HTTP/1.1\r\nHost: {hostport}\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n"
+                  f"Sec-WebSocket-Key: {key}\r\nSec-WebSocket-Version: 13\r\n\r\n".encode())
+        buf = b""
+        while b"\r\n\r\n" not in buf:
+            chunk = s.recv(4096)
+            if not chunk:
+                raise OSError("handshake closed")
+            buf += chunk
+        head, buf = buf.split(b"\r\n\r\n", 1)
+        if b" 101 " not in head.split(b"\r\n", 1)[0]:
+            raise OSError("handshake refused")
+        msg = json.dumps({"id": 1, "method": "Runtime.evaluate",
+                          "params": {"expression": expr, "returnByValue": True}}).encode()
+        mask, n = os.urandom(4), len(msg)
+        size = bytes([0x80 | n]) if n < 126 else bytes([0x80 | 126]) + struct.pack(">H", n)
+        s.sendall(bytes([0x81]) + size + mask + bytes(b ^ mask[i % 4] for i, b in enumerate(msg)))
+
+        def read(k):
+            nonlocal buf
+            while len(buf) < k:
+                chunk = s.recv(65536)
+                if not chunk:
+                    raise OSError("closed")
+                buf += chunk
+            out, buf = buf[:k], buf[k:]
+            return out
+        while True:
+            b0, b1 = read(2)
+            n = b1 & 0x7F
+            if n == 126:
+                n = struct.unpack(">H", read(2))[0]
+            elif n == 127:
+                n = struct.unpack(">Q", read(8))[0]
+            data = read(n)
+            if b0 & 0x0F == 8:
+                raise OSError("closed by the page")
+            if b0 & 0x0F == 1:
+                reply = json.loads(data)
+                if reply.get("id") == 1:
+                    return reply.get("result", {}).get("result", {}).get("value")
+
+
+def steam_sleep():
+    """Ask Steam to sleep as its own Sleep does; True when it took the request."""
     try:
-        return subprocess.run(["systemctl", "suspend"], capture_output=True, timeout=60).returncode == 0
-    except (OSError, subprocess.SubprocessError):
+        return devtools_eval(STEAM_SLEEP) == "requested"
+    except (OSError, ValueError, StopIteration, KeyError):
         return False
+
+
+def suspend():
+    """How it went to sleep: "steam" (asked Steam; it sleeps a few seconds later), "systemctl", or None. Steam's
+    way first: the one time the tweak suspended with systemctl alone, the Frame didn't resume and started afresh
+    (docs/research/idle-sleep.md, "Waking from it"). systemctl only when Steam can't be reached."""
+    if steam_sleep():
+        return "steam"
+    try:
+        if subprocess.run(["systemctl", "suspend"], capture_output=True, timeout=60).returncode == 0:
+            return "systemctl"
+    except (OSError, subprocess.SubprocessError):
+        pass
+    return None
 
 
 def status():
@@ -182,10 +260,23 @@ def run():
         last_why = why
         if left == 0:
             print(f"sleeping: {why}", flush=True)
-            if suspend():
+            how = suspend()
+            if how == "steam":
+                # (Steam sleeps a few seconds after the request; the clock jump says it did. It ignores one
+                # while something holds its own suspend block, so then wait 5 min before asking again.)
+                start = time.time()
+                time.sleep(EVERY * 4)
+                if time.time() - start < EVERY * 6:
+                    print("Steam didn't sleep; asking again in 5 min", flush=True)
+                    time.sleep(300)
+                else:
+                    resumed = time.time()           # (back from sleep: the wait starts again)
+            elif how == "systemctl":
+                print("slept with systemctl suspend (Steam couldn't be reached)", flush=True)
                 resumed = time.time()               # (back from sleep: the wait starts again)
             else:
-                print("couldn't sleep (systemctl suspend failed); trying again in 5 min", flush=True)
+                print("couldn't sleep (Steam couldn't be reached, systemctl suspend failed); trying again in 5 min",
+                      flush=True)
                 time.sleep(300)
             last_wall = time.time()
         time.sleep(EVERY)

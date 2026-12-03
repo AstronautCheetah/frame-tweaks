@@ -12,12 +12,13 @@ RestartSec=1
 RestartSteps=5
 RestartMaxDelaySec=32
 # Reads SteamVR's log, the charger state and its settings; asks logind (system bus) for the
-# sessions, the sleep blocks and the sleep itself. Writes nothing.
+# sessions and the sleep blocks, and Steam (its DevTools port on 127.0.0.1) for the sleep, with
+# logind as the fallback. Writes nothing. AF_INET is for that port only: it connects nowhere else.
 NoNewPrivileges=yes
 ProtectSystem=strict
 ProtectHome=read-only
 PrivateTmp=yes
-RestrictAddressFamilies=AF_UNIX
+RestrictAddressFamilies=AF_UNIX AF_INET
 LockPersonality=yes
 RestrictRealtime=yes
 RestrictNamespaces=yes

@@ -1,6 +1,9 @@
 """Sleep when idle in VR (packs/bugfixes/auto-sleep): when it puts the Frame to sleep, reading SteamVR's standby
 lines, its settings, and its status line. Background: docs/research/idle-sleep.md. Run: python3 -m unittest -v"""
+import json
 import os
+import socket
+import struct
 import subprocess
 import sys
 import tempfile
@@ -120,6 +123,92 @@ class Status(unittest.TestCase):
             r = subprocess.run(["bash", str(TWEAK / "status.sh")], env=sandbox_env(home), capture_output=True,
                                text=True)
         self.assertIn("not installed", r.stdout + r.stderr)
+
+
+class FakeSteam:
+    """Steam's DevTools port, as far as the tweak uses it: /json lists SharedJSContext, and its WebSocket answers one
+    Runtime.evaluate with `value` (remembering the expression)."""
+
+    def __init__(self, value):
+        import http.server
+        import threading
+        fake = self
+        self.value, self.expr = value, None
+
+        class H(http.server.BaseHTTPRequestHandler):
+            def log_message(self, *a):
+                pass
+
+            def do_GET(self):
+                host = f"127.0.0.1:{self.server.server_address[1]}"
+                if self.path == "/json":
+                    body = json.dumps([{"title": "SharedJSContext",
+                                        "webSocketDebuggerUrl": f"ws://{host}/devtools/page/X"}]).encode()
+                    self.send_response(200)
+                    self.send_header("Content-Length", str(len(body)))
+                    self.end_headers()
+                    self.wfile.write(body)
+                    return
+                self.send_response(101)
+                self.send_header("Upgrade", "websocket")
+                self.send_header("Connection", "Upgrade")
+                self.end_headers()
+                b0, b1 = self.rfile.read(2)
+                n = b1 & 0x7F
+                if n == 126:
+                    n = struct.unpack(">H", self.rfile.read(2))[0]
+                mask = self.rfile.read(4)
+                msg = json.loads(bytes(b ^ mask[i % 4] for i, b in enumerate(self.rfile.read(n))))
+                fake.expr = msg["params"]["expression"]
+                for reply in ({"method": "Runtime.consoleAPICalled"},       # (an event first: skipped)
+                              {"id": msg["id"], "result": {"result": {"type": "string", "value": fake.value}}}):
+                    data = json.dumps(reply).encode()
+                    self.wfile.write(bytes([0x81, 126]) + struct.pack(">H", len(data)) + data)
+                self.wfile.flush()
+
+        self.server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), H)
+        self.host = f"127.0.0.1:{self.server.server_address[1]}"
+        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+
+    def close(self):
+        self.server.shutdown()
+        self.server.server_close()
+
+
+class SleepsThroughSteam(unittest.TestCase):
+    """The sleep goes through Steam's own Sleep (docs/research/idle-sleep.md, "Waking from it"): systemctl suspend
+    only when Steam can't be reached."""
+
+    def setUp(self):
+        self.calls = []
+        self.real_run, self.real_host = sleep.subprocess.run, sleep.DEVTOOLS
+        sleep.subprocess.run = lambda cmd, **kw: (self.calls.append(cmd), subprocess.CompletedProcess(cmd, 0))[1]
+
+    def tearDown(self):
+        sleep.subprocess.run, sleep.DEVTOOLS = self.real_run, self.real_host
+
+    def test_asks_steam_first(self):
+        steam = FakeSteam("requested")
+        self.addCleanup(steam.close)
+        sleep.DEVTOOLS = steam.host
+        self.assertEqual(sleep.suspend(), "steam")
+        self.assertIn("SuspendResumeStore", steam.expr)
+        self.assertIn("RequestSleep()", steam.expr)
+        self.assertEqual(self.calls, [])
+
+    def test_systemctl_when_steam_has_no_sleep_store(self):
+        steam = FakeSteam("missing")
+        self.addCleanup(steam.close)
+        sleep.DEVTOOLS = steam.host
+        self.assertEqual(sleep.suspend(), "systemctl")
+        self.assertEqual(self.calls, [["systemctl", "suspend"]])
+
+    def test_systemctl_when_steam_isnt_there(self):
+        with socket.socket() as s:                          # (a port with nothing listening on it)
+            s.bind(("127.0.0.1", 0))
+            sleep.DEVTOOLS = f"127.0.0.1:{s.getsockname()[1]}"
+        self.assertEqual(sleep.suspend(), "systemctl")
+        self.assertEqual(self.calls, [["systemctl", "suspend"]])
 
 
 if __name__ == "__main__":

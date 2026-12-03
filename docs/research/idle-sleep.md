@@ -43,10 +43,18 @@ hours. One difference: Steam's own sleep logs "Issuing Suspend Command" before "
 the tweak's `systemctl suspend` skips that step (Steam still logs "Suspending" and "Suspend
 notification: entering"). Whether that matters, or the length of the sleep does, isn't known yet.
 
+Steam's Sleep is `SuspendResumeStore.RequestSleep()` in its SharedJSContext page: Steam logs "Issuing
+Suspend Command", its UI calls `SteamClient.User.PrepareForSystemSuspend()` and, once that succeeds,
+`SteamClient.System.SuspendPC()`. It ignores the request while something holds one of its own suspend
+blocks. The tweak now asks for that, over the DevTools port (127.0.0.1:8080) the gamescope session
+opens by starting Steam with `-cef-enable-debugging`, and keeps `systemctl suspend` for when Steam
+can't be reached.
+
 ## What the tweak does
 
 Reads the headset's last standby line in `vrserver.txt` every 30 seconds, and after 15 minutes of
-standby on battery (60 plugged in, both adjustable) runs `systemctl suspend`, which logind allows
+standby on battery (60 plugged in, both adjustable) asks Steam to sleep (above). Its fallback,
+`systemctl suspend`, is one logind allows
 for the user's own services on SteamOS (polkit `org.freedesktop.login1.suspend`; checked with
 `pkcheck` against a user service's process). Steam then logs "Suspend notification: entering" as for
 any sleep. It holds off while someone is logged in over SSH (unless allowed), while a program

@@ -16,7 +16,7 @@ author: Frame Tweaks
 icon: {theme: system-suspend}
 changes: >-
   `~/.local/bin/frame-tweaks-auto-sleep`, user service `frame-tweaks-auto-sleep`
-access: Puts the Frame to sleep (as the power button does; no root)
+access: Puts the Frame to sleep through Steam (as the power button does; no root), over Steam's DevTools port on 127.0.0.1
 survives_updates: Yes (everything is in your home folder)
 undo: "`./install.sh uninstall auto-sleep`"
 test: {offline: true}
@@ -101,8 +101,11 @@ In the Frame Tweaks window, **⚙ Settings** on its row, or in `~/.config/frame-
   a program holds a block on sleep (a backup or an update, as `systemd-inhibit --list` shows them).
 - **On battery or not** comes from SteamOS's charger service (`/run/deckardcharger/ac_status`). A
   charger that has lost its power counts as unplugged, since the headset can't tell the two apart.
-- **The sleep itself** is `systemctl suspend`, the same as a short press of the power button: Steam
-  and SteamVR get the usual notice and get ready for it.
+- **The sleep itself** is Steam's own Sleep, the same as a short press of the power button: Steam
+  gets ready for it and then suspends. The service asks for it over Steam's DevTools port on
+  127.0.0.1, which the SteamOS session opens. Only when Steam can't be reached does it run
+  `systemctl suspend`; the one time it slept that way alone, the Frame didn't resume
+  ([docs/research/idle-sleep.md](../../../docs/research/idle-sleep.md), "Waking from it").
 
 ## Good to know
 
@@ -117,7 +120,7 @@ In the Frame Tweaks window, **⚙ Settings** on its row, or in `~/.config/frame-
 
 - **Survives SteamOS updates:** Yes (everything is in your home folder)
 - **Changes:** `~/.local/bin/frame-tweaks-auto-sleep`, user service `frame-tweaks-auto-sleep`
-- **Unusual access:** Puts the Frame to sleep (as the power button does; no root)
+- **Unusual access:** Puts the Frame to sleep through Steam (as the power button does; no root), over Steam's DevTools port on 127.0.0.1
 - **Undo:** `./install.sh uninstall auto-sleep`
 <!-- /generated:changes -->
 
