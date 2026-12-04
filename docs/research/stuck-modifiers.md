@@ -50,6 +50,21 @@ It knows one thing for sure: whether any device still holds a key (layer 1). Whe
 the desktop still acts as if a modifier were held, the state is in the compositor, and only a
 SteamVR restart lets go of it. Unstick says so now, instead of reporting success.
 
+## A Bluetooth mouse that holds a button
+
+Seen on 2026-12-02 and 2026-12-04: a Bluetooth keyboard-and-mouse device kept its left or right
+button down (layer 1: the kernel's key state for the device, read with `EVIOCGKEY`) with nothing
+pressed. While the button counts as held, the pointer stays with the window where the press
+began, so clicks aimed at a floating window went to desktop mode or the dashboard instead, and
+desktop mode's window took all input ("Press right control to ungrab input"): every other window
+on `:0` then looked frozen while running normally. A SteamVR restart didn't help (the button was
+still held, and the new desktop mode took the input again). Each time, Unstick found the button
+held, released it, and gave the grab back with Right Ctrl.
+
+The [stuck-buttons](../../packs/bugfixes/stuck-buttons/) tweak does that by itself. It knows a
+key or button is stuck once it has been down 15 seconds with no event at all from its device: a
+key really held repeats, and a mouse moved with a button down sends motion.
+
 ## Open ideas
 
 - gamescope could be asked for a keyboard state reset; it has no interface for that today. An

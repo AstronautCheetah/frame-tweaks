@@ -1817,7 +1817,7 @@ msgstr ""
 msgid "not available any more"
 msgstr ""
 
-#: gui/window_logic.py install.sh lib/common.sh lib/link.sh packs/bugfixes/auto-sleep/status.sh packs/bugfixes/tray-host/status.sh packs/core/bt-music-only/status.sh packs/core/charge-limit/status.sh packs/core/snip/status.sh packs/core/speech/status.sh packs/core/tools/status.sh packs/core/vr-dashboard/status.sh packs/core/vr-memory-guard/status.sh packs/integrations/moonlight-xr/status.sh packs/third-party/menu-icons/status.sh
+#: gui/window_logic.py install.sh lib/common.sh lib/link.sh packs/bugfixes/auto-sleep/status.sh packs/bugfixes/stuck-buttons/status.sh packs/bugfixes/tray-host/status.sh packs/core/bt-music-only/status.sh packs/core/charge-limit/status.sh packs/core/snip/status.sh packs/core/speech/status.sh packs/core/tools/status.sh packs/core/vr-dashboard/status.sh packs/core/vr-memory-guard/status.sh packs/integrations/moonlight-xr/status.sh packs/third-party/menu-icons/status.sh
 msgid "not installed"
 msgstr ""
 
@@ -3107,7 +3107,7 @@ msgstr ""
 msgid "The Frame now sleeps once the headset has been in standby a while: %s"
 msgstr ""
 
-#: packs/bugfixes/auto-sleep/status.sh
+#: packs/bugfixes/auto-sleep/status.sh packs/bugfixes/stuck-buttons/status.sh
 msgid "service not running (%s)"
 msgstr ""
 
@@ -3118,6 +3118,60 @@ msgstr ""
 #: packs/bugfixes/pack.md
 msgid ""
 "Frame Tweaks' fixes for problems in SteamOS, SteamVR and Steam themselves, until Valve fixes them: each one works around a bug found on a Frame, and checks whether your Frame still has it. A fix your SteamOS no longer needs isn't offered."
+msgstr ""
+
+#: packs/bugfixes/stuck-buttons/README.md
+msgid ""
+"A Bluetooth keyboard or mouse that loses a release keeps that key or button down for every app. On a Frame, a mouse button held that way sent clicks to desktop mode or the dashboard instead of the window being used, desktop mode took all input, and windows looked frozen until Unstick or a restart."
+msgstr ""
+
+#: packs/bugfixes/stuck-buttons/README.md
+msgid ""
+"A small background service watches Bluetooth keyboards and mice. When one keeps a key or button down for 15 seconds without sending anything else, the release got lost on the way: it lets go of it, as Arrow Pad's Unstick does on a tap, and gives back the input desktop mode took meanwhile."
+msgstr ""
+
+#: packs/bugfixes/stuck-buttons/README.md
+msgid ""
+"Lets go of a key or mouse button a Bluetooth keyboard or mouse still holds after losing its release"
+msgstr ""
+
+#: packs/bugfixes/stuck-buttons/README.md
+msgid "Release stuck Bluetooth keys"
+msgstr ""
+
+#: packs/bugfixes/stuck-buttons/frame-tweaks-stuck-buttons packs/core/arrowpad/arrowpad.py
+msgid ""
+"Desktop mode had taken all input, so other windows didn't get it: given back."
+msgstr ""
+
+#: packs/bugfixes/stuck-buttons/frame-tweaks-stuck-buttons
+msgid ""
+"Desktop mode has taken all input, so other windows don't get it: tap Unstick in Arrow Pad, or Right Ctrl on a keyboard."
+msgstr ""
+
+#: packs/bugfixes/stuck-buttons/frame-tweaks-stuck-buttons share/applications/io.github.AstronautCheetah.FrameTweaks.desktop
+msgid "Frame Tweaks"
+msgstr ""
+
+#: packs/bugfixes/stuck-buttons/frame-tweaks-stuck-buttons
+msgid "Stuck key released"
+msgstr ""
+
+#: packs/bugfixes/stuck-buttons/frame-tweaks-stuck-buttons
+msgid "watching {devices}"
+msgstr ""
+
+#: packs/bugfixes/stuck-buttons/frame-tweaks-stuck-buttons
+msgid "watching: no Bluetooth keyboard or mouse connected"
+msgstr ""
+
+#: packs/bugfixes/stuck-buttons/frame-tweaks-stuck-buttons
+msgid ""
+"{what} stayed held down after its release got lost, so clicks and typing went to the wrong window: released."
+msgstr ""
+
+#: packs/bugfixes/stuck-buttons/install.sh
+msgid "Stuck Bluetooth keys and buttons are now released by themselves: %s"
 msgstr ""
 
 #: packs/bugfixes/tray-host/README.md
@@ -3900,11 +3954,6 @@ msgstr ""
 #: packs/core/arrowpad/arrowpad.py
 msgctxt "key legend"
 msgid "Del"
-msgstr ""
-
-#: packs/core/arrowpad/arrowpad.py
-msgid ""
-"Desktop mode had taken all input, so other windows didn't get it: given back."
 msgstr ""
 
 #: packs/core/arrowpad/arrowpad.py
@@ -5260,7 +5309,7 @@ msgid ""
 "Frame Tweaks' own fixes and app setups for the Steam Frame, and the helpers many of them need: other projects' tools, installed with the tweaks that use them and credited to their makers. Homebrew installs the programs that Dictation, Screen snip and Android Mirror run (whisper.cpp, tesseract, scrcpy); ydotool types for Arrow Pad, Dictation and Scroll strips; Piper speaks for Narrate. Each one is tested on a Frame and installed into your home folder, so it survives SteamOS updates and comes off cleanly (Battery charge limit also adds a udev rule in /etc, which SteamOS updates keep)."
 msgstr ""
 
-#: packs/core/pack.md packs/core/charge-limit/README.md packs/core/bt-music-only/README.md packs/integrations/pack.md packs/third-party/pack.md packs/bugfixes/pack.md
+#: packs/core/pack.md packs/core/charge-limit/README.md packs/core/bt-music-only/README.md packs/integrations/pack.md packs/third-party/pack.md packs/bugfixes/pack.md packs/bugfixes/stuck-buttons/README.md
 msgid "Hardware"
 msgstr ""
 
@@ -7753,10 +7802,6 @@ msgstr ""
 
 #: packs/third-party/recline/run.sh
 msgid "SteamVR is not running: Recline starts with it."
-msgstr ""
-
-#: share/applications/io.github.AstronautCheetah.FrameTweaks.desktop
-msgid "Frame Tweaks"
 msgstr ""
 
 #: share/applications/io.github.AstronautCheetah.FrameTweaks.desktop

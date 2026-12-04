@@ -1,0 +1,326 @@
+#!/usr/bin/env python3
+"""Release stuck Bluetooth keys and buttons (Frame Tweaks): a Bluetooth keyboard or mouse that loses a release
+keeps the key or button down for every app, so clicks and typing go to the wrong window until something lets go of
+it. Arrow Pad's Unstick does that on a tap; this does it by itself, once a key or button has been down a while with
+the device silent. If the nested desktop had taken all input meanwhile, it gives that back too.
+
+Background: docs/research/stuck-modifiers.md, "A Bluetooth mouse that holds a button"."""
+import array
+import fcntl
+import gettext
+import os
+import re
+import select
+import struct
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+sys.path.insert(0, os.environ.get("FRAME_TWEAKS_PYLIB") or str(Path.home() / ".local/share/frame-tweaks/i18n"))   # (lib/common.sh install_i18n)
+try:
+    from i18n import _
+except ImportError:                       # (not installed by Frame Tweaks: English)
+    def _(text):
+        return text
+
+DEVICES = "/proc/bus/input/devices"
+UNSTICK_LOG = Path.home() / ".local/state/frame-tweaks/logs/unstick.log"     # (Arrow Pad's Unstick writes here too)
+# Down this long with no event at all from the device: stuck. A key really held repeats (the kernel's autorepeat
+# sends an event every few tens of ms), and a button really held while the mouse moves sends motion; only a button
+# held with the mouse dead still for this long is let go of by mistake, and then a click ends early.
+STUCK_AFTER = 15
+RESCAN = 10                               # (seconds between looks for devices connected or gone)
+BUS_BLUETOOTH = 0x0005
+EV_SYN, EV_KEY, SYN_REPORT = 0x00, 0x01, 0
+KEY_A, KEY_RIGHTCTRL, BTN_LEFT = 30, 97, 0x110
+EVENT = struct.Struct("llHHi")
+KEY_NAMES = {29: "Ctrl", 42: "Shift", 54: "Shift", 56: "Alt", 100: "AltGr", 125: "Super", 126: "Super",
+             0x110: "left button", 0x111: "right button", 0x112: "middle button"}
+
+# The nested desktop's window title (KWin's own words, in its language): whether it has taken all input. The same
+# words Arrow Pad's Unstick reads (packs/core/arrowpad/arrowpad.py, desktop_grabbed).
+KWIN_LOCALE = Path("/usr/share/locale")
+KWIN_NAME = ("KDE Wayland Compositor",
+             ("Title of nested KWin Wayland with Wayland socket identifier as argument", "KDE Wayland Compositor %1"))
+KWIN_GRABBED = ("Press right control to ungrab input", "Press right control to ungrab pointer")
+KWIN_FREE = ("Press right control key to grab input", "Press right control key to grab pointer")
+
+
+def key_name(code):
+    return KEY_NAMES.get(code, f"key {code}")
+
+
+def bluetooth_devices(text):
+    """{"/dev/input/eventN": (name, phys, is_keyboard)} for Bluetooth keyboards and mice in /proc/bus/input/devices'
+    text: devices with an A key or a left button. Only Bluetooth: the lost releases come from its radio link."""
+    devs = {}
+    for blk in text.split("\n\n"):
+        bus = re.search(r"I: Bus=([0-9a-fA-F]+)", blk)
+        name = re.search(r'N: Name="([^"]*)"', blk)
+        phys = re.search(r"P: Phys=(\S*)", blk)
+        ev = re.search(r"H: Handlers=.*\b(event\d+)", blk)
+        keys = re.search(r"B: KEY=([0-9a-f ]+)", blk)
+        if not (bus and name and ev and keys) or int(bus[1], 16) != BUS_BLUETOOTH:
+            continue
+        bits = 0                                         # (the bitmap: words, most significant first)
+        for word in keys[1].split():
+            bits = (bits << (8 * struct.calcsize("l"))) | int(word, 16)
+        keyboard, mouse = bool(bits >> KEY_A & 1), bool(bits >> BTN_LEFT & 1)
+        if keyboard or mouse:
+            devs[f"/dev/input/{ev[1]}"] = (name[1], phys[1] if phys else "", keyboard)
+    return devs
+
+
+def held_keys(fd):
+    """The keys and buttons the kernel has as down on an open input device (EVIOCGKEY)."""
+    buf = array.array("B", bytes(96))
+    fcntl.ioctl(fd, (2 << 30) | (len(buf) << 16) | (ord("E") << 8) | 0x18, buf, True)
+    return [i for i in range(len(buf) * 8) if buf[i // 8] >> (i % 8) & 1]
+
+
+def write_keys(path, codes, value):
+    """Write key events (value 0: release, 1: press) to the device's node: every app gets them as if the device had
+    sent them."""
+    now = time.time()
+    stamp = (int(now), int(now % 1 * 1e6))
+    fd = os.open(path, os.O_WRONLY)
+    try:
+        for k in codes:
+            os.write(fd, EVENT.pack(*stamp, EV_KEY, k, value))
+        os.write(fd, EVENT.pack(*stamp, EV_SYN, SYN_REPORT, 0))
+    finally:
+        os.close(fd)
+
+
+def stuck(held, since, quiet_for):
+    """The keys to let go of: those down since a check that saw them already (since: {code: first seen down}),
+    once the device has been silent STUCK_AFTER seconds. Never Right Ctrl: in the nested desktop it toggles the
+    input grab, so a real press of it isn't ours to undo."""
+    if quiet_for < STUCK_AFTER:
+        return []
+    return [k for k in held if k != KEY_RIGHTCTRL and k in since]
+
+
+class Watch:
+    """The Bluetooth devices open for reading: when each last sent anything, and what it held at the last check."""
+
+    def __init__(self, read_devices=lambda: Path(DEVICES).read_text()):
+        self.read_devices = read_devices
+        self.fds = {}                    # path -> fd
+        self.info = {}                   # path -> (name, phys, is_keyboard)
+        self.last = {}                   # path -> monotonic time of its last event
+        self.since = {}                  # path -> {code: monotonic time first seen down}
+
+    def rescan(self):
+        try:
+            found = bluetooth_devices(self.read_devices())
+        except OSError:
+            found = {}
+        for path in set(self.fds) - set(found):
+            self.close(path)
+        for path, info in found.items():
+            if path not in self.fds:
+                try:
+                    self.fds[path] = os.open(path, os.O_RDONLY | os.O_NONBLOCK)
+                except OSError:                          # (not readable: not ours to fix)
+                    continue
+                self.last[path] = time.monotonic()
+                self.since[path] = {}
+            self.info[path] = info
+
+    def close(self, path):
+        try:
+            os.close(self.fds.pop(path))
+        except (KeyError, OSError):
+            pass
+        for d in (self.info, self.last, self.since):
+            d.pop(path, None)
+
+    def drain(self, timeout):
+        """Wait up to timeout for events, noting which devices sent any (the events themselves don't matter)."""
+        if not self.fds:
+            time.sleep(timeout)
+            return
+        ready, _w, _x = select.select(list(self.fds.values()), [], [], timeout)
+        now = time.monotonic()
+        for path, fd in list(self.fds.items()):
+            if fd not in ready:
+                continue
+            try:
+                while os.read(fd, EVENT.size * 64):
+                    pass
+            except BlockingIOError:
+                pass
+            except OSError:                              # (gone: disconnected)
+                self.close(path)
+                continue
+            self.last[path] = now
+
+    def check(self):
+        """Let go of what's stuck: {device name: [codes]} of what it let go of."""
+        now, released = time.monotonic(), {}
+        for path, fd in list(self.fds.items()):
+            try:
+                held = held_keys(fd)
+            except OSError:
+                self.close(path)
+                continue
+            since = self.since[path]
+            for k in list(since):
+                if k not in held:
+                    del since[k]
+            keys = stuck(held, since, now - self.last[path])
+            for k in held:
+                since.setdefault(k, now)
+            if not keys:
+                continue
+            try:
+                write_keys(path, keys, 0)
+            except OSError:
+                continue
+            for k in keys:
+                since.pop(k, None)
+            released[self.info[path][0]] = keys
+        return released
+
+    def keyboard_for(self, names):
+        """A keyboard's node to tap Right Ctrl on: one of the devices just released, else any keyboard watched."""
+        boards = [p for p, (n, _ph, kb) in self.info.items() if kb]
+        return next((p for p in boards if self.info[p][0] in names), boards[0] if boards else None)
+
+
+def desktop_languages():
+    """The nested desktop's languages, from its session manager's environment, else this service's."""
+    env = os.environ
+    try:
+        pid = subprocess.run(["pgrep", "-u", str(os.getuid()), "-x", "ksmserver"], capture_output=True,
+                             text=True, timeout=5).stdout.split()
+        if pid:
+            text = Path(f"/proc/{pid[0]}/environ").read_text(errors="replace")
+            env = dict(kv.split("=", 1) for kv in text.split("\0") if "=" in kv)
+    except (OSError, subprocess.SubprocessError):
+        pass
+    langs = [lang for var in ("LANGUAGE", "LC_ALL", "LC_MESSAGES", "LANG") for lang in env.get(var, "").split(":")]
+    return [lang for lang in dict.fromkeys(langs) if lang and lang.split(".")[0] not in ("C", "POSIX")]
+
+
+def kwin_words(languages):
+    """KWin's words for the title in English and in these languages: (names, grabbed, free)."""
+    catalogues = []
+    for mo in gettext.find("kwin", str(KWIN_LOCALE), languages=languages, all=True):
+        try:
+            with open(mo, "rb") as f:
+                catalogues.append(gettext.GNUTranslations(f))
+        except Exception:                                # (a damaged catalogue: English, at least)
+            continue
+
+    def said(words):
+        out = set()
+        for w in words:
+            out.add(w[1] if isinstance(w, tuple) else w)
+            out.update(c.pgettext(*w) if isinstance(w, tuple) else c.gettext(w) for c in catalogues)
+        return out
+    return said(KWIN_NAME), said(KWIN_GRABBED), said(KWIN_FREE)
+
+
+def says_grabbed(title, names, grabbed, free):
+    """title is the nested desktop's window saying it has taken all input."""
+    if not any(re.match(re.escape(n).replace("%1", ".*?"), title) for n in names):
+        return False
+    hints = [g for g in grabbed if g in title]
+    for g in hints:
+        title = title.replace(g, "")
+    return bool(hints) and not any(f in title for f in free)
+
+
+def desktop_grabbed():
+    """Whether the nested desktop has taken all input: its window on the Steam session's display :0 says so."""
+    try:
+        out = subprocess.run(["xwininfo", "-root", "-tree"], capture_output=True, timeout=5,
+                             env={**os.environ, "DISPLAY": ":0", "LC_ALL": "C.UTF-8"}).stdout
+    except (OSError, subprocess.SubprocessError):
+        return False
+    titles = re.findall(r'^\s*0x[0-9a-fA-F]+ "(.*)":', out.decode("utf-8", errors="replace"), re.M)
+    words = kwin_words(desktop_languages())
+    return any(says_grabbed(t, *words) for t in titles)
+
+
+def log(line):
+    try:
+        UNSTICK_LOG.parent.mkdir(parents=True, exist_ok=True)
+        with UNSTICK_LOG.open("a") as f:
+            f.write(time.strftime("%Y-%m-%d %H:%M:%S ") + line + "\n")
+        lines = UNSTICK_LOG.read_text().splitlines()
+        if len(lines) > 200:
+            UNSTICK_LOG.write_text("\n".join(lines[-100:]) + "\n")
+    except OSError:
+        pass
+
+
+def notify(text):
+    try:
+        subprocess.Popen(["notify-send", "-a", _("Frame Tweaks"), _("Stuck key released"), text],
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+    except OSError:
+        pass
+
+
+def after_release(watch, released):
+    """Say what was let go of, and give back the nested desktop's grab if it had taken all input meanwhile."""
+    found = "; ".join(f"{d}: {', '.join(key_name(k) for k in ks)}" for d, ks in released.items())
+    text = _("{what} stayed held down after its release got lost, so clicks and typing went to the wrong window: "
+             "released.").format(what=found)
+    if not desktop_grabbed():
+        log(f"stuck keys released by themselves: {found}; desktop mode's input grab: off")
+        notify(text)
+        return
+    board = watch.keyboard_for(released)
+    if board:
+        try:
+            write_keys(board, [KEY_RIGHTCTRL], 1)
+            write_keys(board, [KEY_RIGHTCTRL], 0)
+        except OSError:
+            board = None
+        time.sleep(0.6)                                  # (the grab takes a moment to let go)
+    if board and not desktop_grabbed():
+        log(f"stuck keys released by themselves: {found}; desktop mode's input grab: on, given back (Right Ctrl)")
+        text += " " + _("Desktop mode had taken all input, so other windows didn't get it: given back.")
+    else:
+        log(f"stuck keys released by themselves: {found}; desktop mode's input grab: on, still on")
+        text += " " + _("Desktop mode has taken all input, so other windows don't get it: tap Unstick in Arrow Pad, "
+                        "or Right Ctrl on a keyboard.")
+    notify(text)
+
+
+def status():
+    try:
+        devs = bluetooth_devices(Path(DEVICES).read_text())
+    except OSError:
+        devs = {}
+    if not devs:
+        return _("watching: no Bluetooth keyboard or mouse connected")
+    names = sorted({name for name, _ph, _kb in devs.values()})
+    return _("watching {devices}").format(devices=", ".join(names))
+
+
+def run():
+    print(f"watching Bluetooth keyboards and mice: a key or button down {STUCK_AFTER} s with the device silent "
+          "is released", flush=True)
+    watch, next_scan = Watch(), 0.0
+    while True:
+        if time.monotonic() >= next_scan:
+            watch.rescan()
+            next_scan = time.monotonic() + RESCAN
+        watch.drain(1.0)
+        released = watch.check()
+        if released:
+            print(f"released: {released}", flush=True)
+            after_release(watch, released)
+
+
+if __name__ == "__main__":
+    if "--status" in sys.argv[1:]:
+        print(status())
+    else:
+        run()

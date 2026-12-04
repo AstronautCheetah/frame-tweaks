@@ -6,6 +6,7 @@ categories: [Accessibility, Convenience, VR environment, System, Hardware, Priva
 order:
   - tray-host
   - auto-sleep
+  - stuck-buttons
 ---
 Frame Tweaks' fixes for problems in SteamOS, SteamVR and Steam themselves, until Valve fixes
 them: each one works around a bug found on a Frame, and checks whether your Frame still has it.
