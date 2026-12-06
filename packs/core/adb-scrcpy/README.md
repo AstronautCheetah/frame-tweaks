@@ -54,6 +54,7 @@ settings:
       title: "Frame rate (fps, at most; 72-144: the Steam Frame's refresh rates)"
       default: "60"
       choices:
+        - {label: "15", value: "15"}
         - {label: "30", value: "30"}
         - {label: "60", value: "60"}
         - {label: "72", value: "72"}

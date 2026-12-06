@@ -278,7 +278,7 @@
     [N('Picture size (long side, pixels)'), 'PHONE_MAX_SIZE', ['720', '800', '1024', '1280', '1600', '1920'].map((v) => [v, v]), true],
     [N('Bit rate (Mbit/s)'), 'PHONE_BIT_RATE',
      [['1', '1M'], ['1.5', '1500K'], ['2', '2M'], ['3', '3M'], ['4', '4M'], ['6', '6M'], ['8', '8M']], true],
-    [N('Frame rate (fps, at most)'), 'PHONE_MAX_FPS', ['30', '60', '72', '80', '90', '96', '108', '120', '144'].map((v) => [v, v]), true],
+    [N('Frame rate (fps, at most)'), 'PHONE_MAX_FPS', ['15', '30', '60', '72', '80', '90', '96', '108', '120', '144'].map((v) => [v, v]), true],
     [N('Joystick scrolling'), 'PHONE_STICK_SPEED', [[N('Slow'), '8'], [N('Medium'), '15'], [N('Fast'), '25']], false],
     // (scrcpy's clipboard sync: the Frame's to the phone when you paste in the mirror, the phone's
     // here whenever it copies; off: --no-clipboard-autosync)

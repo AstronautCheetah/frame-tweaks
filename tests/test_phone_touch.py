@@ -409,6 +409,18 @@ class Defaults(unittest.TestCase):
         self.assertIn('PHONE_MAX_SIZE:-1024', (ROOT / "packs/core/adb-scrcpy" / "phone").read_text())
         self.assertIn('PHONE_BIT_RATE:-2M', (ROOT / "packs/core/adb-scrcpy" / "phone").read_text())
 
+    def test_panel_readme_and_helper_offer_the_same_frame_rates(self):
+        # (the helper's list decides what a saved value may be: a choice only the panel or the
+        # settings page offers would be written, then read back as the default)
+        import re
+        tweak = ROOT / "packs/core/adb-scrcpy"
+        js = re.search(r"'PHONE_MAX_FPS', \[([^\]]*)\]", (tweak / "phone-touch.js").read_text()).group(1)
+        readme = (tweak / "README.md").read_text()
+        block = readme[readme.index("key: PHONE_MAX_FPS"):readme.index("key: PHONE_STICK_SPEED")]
+        self.assertEqual(tuple(re.findall(r"'(\d+)'", js)), pt.CHOICES["PHONE_MAX_FPS"])
+        self.assertEqual(tuple(re.findall(r'value: "(\d+)"', block)), pt.CHOICES["PHONE_MAX_FPS"])
+        self.assertIn("15", pt.CHOICES["PHONE_MAX_FPS"])
+
     def test_reset_keeps_other_lines(self):
         import tempfile
         with tempfile.TemporaryDirectory() as d:
