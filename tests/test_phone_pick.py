@@ -421,6 +421,15 @@ class PhonePick(unittest.TestCase):
             self.assertIn("scrcpy -s 10.0.0.5:4000", log, conf)
             self.assertEqual("--no-clipboard-autosync" in log, flagged, conf)
 
+    def test_sound_in_the_headset_unless_set_otherwise(self):
+        """PHONE_AUDIO: scrcpy streams the phone's sound (its default, no flag), leaves it on the
+        phone (--no-audio), or plays it on both (--audio-dup)."""
+        for conf, flags in (("", []), ("PHONE_AUDIO=frame\n", []), ("PHONE_AUDIO=phone\n", ["--no-audio"]),
+                            ("PHONE_AUDIO=both\n", ["--audio-dup"])):
+            code, log, _ = self.run_phone([("Pixel 9", "10.0.0.5", 4000)], conf='PHONE_NAME="Pixel 9"\n' + conf)
+            line = next(x for x in log.splitlines() if x.startswith("scrcpy -s 10.0.0.5:4000"))
+            self.assertEqual([f for f in line.split() if f in ("--no-audio", "--audio-dup")], flags, conf)
+
     def test_pick_asks_even_with_a_remembered_phone(self):
         phones = [("Pixel 9", "10.0.0.5", 4000)]
         code, log, conf = self.run_phone(phones, conf='PHONE_NAME="Galaxy S30"\n', choose="Pixel 9", args=["--pick"])
@@ -446,7 +455,7 @@ class PhonePick(unittest.TestCase):
         stream: the new stream is at the defaults (reading the file again can't unset what the
         file no longer says)."""
         conf = ('PHONE_NAME="Pixel 9"\nPHONE_MAX_SIZE=1920\nPHONE_BIT_RATE=8M\nPHONE_MAX_FPS=90\n'
-                'PHONE_STICK_SPEED=25\nPHONE_CLIPBOARD=off\n')
+                'PHONE_STICK_SPEED=25\nPHONE_CLIPBOARD=off\nPHONE_AUDIO=phone\n')
         code, log, _ = self.run_phone([("Pixel 9", "10.0.0.5", 4000)], conf=conf, extra={
             # the first mirror: Reset to defaults, then Restart stream (as phone-touch asks: its
             # request file, then SIGUSR1), and
@@ -458,7 +467,7 @@ class PhonePick(unittest.TestCase):
         self.assertEqual(code, 0, log)
         runs = [l for l in log.splitlines() if l.startswith("scrcpy ")]
         self.assertEqual(len(runs), 2, log)
-        self.assertIn("--video-bit-rate=8M --max-size=1920 --max-fps=90 --no-clipboard-autosync", runs[0])
+        self.assertIn("--video-bit-rate=8M --max-size=1920 --max-fps=90 --no-clipboard-autosync --no-audio", runs[0])
         self.assertIn("--video-bit-rate=2M --max-size=1024 --max-fps=60 --window-title", runs[1])
 
     def test_restart_whose_signal_is_lost_still_restarts(self):

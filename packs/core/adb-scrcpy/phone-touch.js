@@ -15,7 +15,7 @@
 // requires: EDockLocation.Dashboard = 1 | .Dashboard=1]="Dashboard"
 // requires: EDockLocation.World = 4 | .World=4]="World"
 (() => {
-  const NAME = 'phone-touch', VERSION = 35;
+  const NAME = 'phone-touch', VERSION = 36;
   const TITLE = 'Android Mirror';             // the mirror window's title (phone sets it; English, as it's matched)
   const TOP_CENTER = 1, CENTER_LEFT = 3;      // panel anchors
   // Text in the user's language: sft-dashboard sends window.__sftI18n for T(text), N(text).
@@ -283,6 +283,9 @@
     // (scrcpy's clipboard sync: the Frame's to the phone when you paste in the mirror, the phone's
     // here whenever it copies; off: --no-clipboard-autosync)
     [N('Clipboard with the phone'), 'PHONE_CLIPBOARD', [[N('Shared'), 'both'], [N('Not shared'), 'off']], true],
+    // (scrcpy's audio: streamed here with the phone quiet, left on the phone (--no-audio), or both
+    // (--audio-dup); applies at the next stream start)
+    [N('Phone sound'), 'PHONE_AUDIO', [[N('In the headset'), 'frame'], [N('On the phone'), 'phone'], [N('Both'), 'both']], true],
     // (minutes; `phone` reads it at each check, so it applies at once, counted from the change)
     [N('Disconnect by itself after'), 'PHONE_TIMEOUT',
      [[N('Never'), '0'], [N('15 min'), '15'], [N('30 min'), '30'], [N('1 h'), '60'], [N('2 h'), '120'], [N('4 h'), '240'],
@@ -381,7 +384,7 @@
     }
   };
   const DEFAULTS = { PHONE_MAX_SIZE: '1024', PHONE_BIT_RATE: '2M', PHONE_MAX_FPS: '60', PHONE_STICK_SPEED: '15',
-                     PHONE_CLIPBOARD: 'both', PHONE_TIMEOUT: '60', PHONE_KEY_SIDE: 'below', PHONE_KEY_BACK: 'off', PHONE_KEY_RECENTS: 'off',
+                     PHONE_CLIPBOARD: 'both', PHONE_AUDIO: 'frame', PHONE_TIMEOUT: '60', PHONE_KEY_SIDE: 'below', PHONE_KEY_BACK: 'off', PHONE_KEY_RECENTS: 'off',
                      PHONE_KEY_VOLUP: 'off', PHONE_KEY_VOLDOWN: 'off', PHONE_KEY_POWER: 'off', PHONE_KEY_NOTIFY: 'off' };
   const settingsOpen = new Set();               // frame IDs whose panel is showing
   let pending = false;                          // a picture change waits for "Restart stream"

@@ -23,9 +23,9 @@ run: {label: Open}
 settings:
   file: ~/.config/frame-tweaks/phone.conf
   format: shell
-  about: The phone mirror's stream, joystick scrolling, its clipboard, and when it disconnects by itself.
+  about: The phone mirror's stream, joystick scrolling, its clipboard and sound, and when it disconnects by itself.
   note: >-
-    Picture, frame rate and the clipboard apply the next time the mirror starts (or its gear's
+    Picture, frame rate, the clipboard and the sound apply the next time the mirror starts (or its gear's
     Restart stream, in VR). Joystick speed and the mirror's buttons apply at once, and so
     does the time it disconnects after, counted from when you change it.
   options:
@@ -78,6 +78,13 @@ settings:
       choices:
         - {label: Shared, value: "both"}
         - {label: Not shared, value: "off"}
+    - key: PHONE_AUDIO
+      title: "Phone sound (Both: Android 13 and later)"
+      default: "frame"
+      choices:
+        - {label: In the headset, value: "frame"}
+        - {label: On the phone, value: "phone"}
+        - {label: Both, value: "both"}
     - key: PHONE_TIMEOUT
       title: Disconnect by itself after
       default: "60"
@@ -266,14 +273,15 @@ Change these with the **⚙ Settings** button on its row in Frame Tweaks, with t
 |---|---|---|
 | Picture size (long side, `PHONE_MAX_SIZE`) | 1024 pixels | 720 to 1920 |
 | Bit rate (`PHONE_BIT_RATE`) | 2 Mbit/s | 1 to 8 |
-| Frame rate (at most, `PHONE_MAX_FPS`) | 60 | 30, 60, or one of the Frame's refresh rates, 72 to 144 |
+| Frame rate (at most, `PHONE_MAX_FPS`) | 60 | 15, 30, 60, or one of the Frame's refresh rates, 72 to 144 |
 | Joystick scrolling (`PHONE_STICK_SPEED`) | Medium | Slow, Medium, Fast |
 | Share the clipboard with the phone (`PHONE_CLIPBOARD`) | Shared (`both`) | Shared, Not shared (`off`) |
+| Phone sound (`PHONE_AUDIO`) | In the headset (`frame`) | In the headset, On the phone (`phone`), Both (`both`) |
 | Disconnect by itself after (`PHONE_TIMEOUT`, minutes) | 1 hour (`60`) | Never (`0`), 15 or 30 minutes, 1, 2, 4 or 8 hours |
 
 The defaults are enough for VR and keep the Wi-Fi link light; a heavier stream can fall
-behind the phone. Picture size, bit rate, frame rate and the clipboard apply the next time the
-mirror starts (or after *Restart stream* in VR); joystick speed applies at once. The chosen
+behind the phone. Picture size, bit rate, frame rate, the clipboard and the sound apply the next
+time the mirror starts (or after *Restart stream* in VR); joystick speed applies at once. The chosen
 phone is saved in the same file: its name (`PHONE_NAME`), its adb identity (`PHONE_ID`) and the
 address it last connected to (`PHONE_ADDRESS`).
 

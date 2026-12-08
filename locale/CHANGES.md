@@ -28,3 +28,21 @@ adjust. Texts are JSON strings (`\n` is a new line). Don't edit by hand.
   - now: "watching {devices}"
 - New in `packs/bugfixes/stuck-buttons/install.sh:14`
   - now: "Stuck Bluetooth keys and buttons are now released by themselves: %s"
+
+## 2026-12-08
+- New in `packs/core/adb-scrcpy/README.md`
+  - now: "Phone sound (Both: Android 13 and later)"
+- Changed in `packs/core/adb-scrcpy/README.md`
+  - was: "Picture, frame rate and the clipboard apply the next time the mirror starts (or its gear's Restart stream, in VR). Joystick speed and the mirror's buttons apply at once, and so does the time it disconnects after, counted from when you change it."
+  - now: "Picture, frame rate, the clipboard and the sound apply the next time the mirror starts (or its gear's Restart stream, in VR). Joystick speed and the mirror's buttons apply at once, and so does the time it disconnects after, counted from when you change it."
+- Changed in `packs/core/adb-scrcpy/README.md`
+  - was: "The phone mirror's stream, joystick scrolling, its clipboard, and when it disconnects by itself."
+  - now: "The phone mirror's stream, joystick scrolling, its clipboard and sound, and when it disconnects by itself."
+- New in `packs/core/adb-scrcpy/phone-touch.js:288`
+  - now: "Both"
+- New in `packs/core/adb-scrcpy/phone-touch.js:288`
+  - now: "In the headset"
+- New in `packs/core/adb-scrcpy/phone-touch.js:288`
+  - now: "On the phone"
+- New in `packs/core/adb-scrcpy/phone-touch.js:288`
+  - now: "Phone sound"

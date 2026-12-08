@@ -3309,8 +3309,12 @@ msgid "Mirror button: Volume up"
 msgstr ""
 
 #: packs/core/adb-scrcpy/README.md
+msgid "Phone sound (Both: Android 13 and later)"
+msgstr ""
+
+#: packs/core/adb-scrcpy/README.md
 msgid ""
-"Picture, frame rate and the clipboard apply the next time the mirror starts (or its gear's Restart stream, in VR). Joystick speed and the mirror's buttons apply at once, and so does the time it disconnects after, counted from when you change it."
+"Picture, frame rate, the clipboard and the sound apply the next time the mirror starts (or its gear's Restart stream, in VR). Joystick speed and the mirror's buttons apply at once, and so does the time it disconnects after, counted from when you change it."
 msgstr ""
 
 #: packs/core/adb-scrcpy/README.md
@@ -3333,7 +3337,7 @@ msgstr ""
 
 #: packs/core/adb-scrcpy/README.md
 msgid ""
-"The phone mirror's stream, joystick scrolling, its clipboard, and when it disconnects by itself."
+"The phone mirror's stream, joystick scrolling, its clipboard and sound, and when it disconnects by itself."
 msgstr ""
 
 #: packs/core/adb-scrcpy/README.md
@@ -3715,6 +3719,10 @@ msgstr ""
 msgid "Bit rate (Mbit/s)"
 msgstr ""
 
+#: packs/core/adb-scrcpy/phone-touch.js packs/core/adb-scrcpy/README.md
+msgid "Both"
+msgstr ""
+
 #: packs/core/adb-scrcpy/phone-touch.js
 msgid "Buttons"
 msgstr ""
@@ -3752,6 +3760,10 @@ msgid "Frame rate (fps, at most)"
 msgstr ""
 
 #: packs/core/adb-scrcpy/phone-touch.js packs/core/adb-scrcpy/README.md
+msgid "In the headset"
+msgstr ""
+
+#: packs/core/adb-scrcpy/phone-touch.js packs/core/adb-scrcpy/README.md
 msgid "Joystick scrolling"
 msgstr ""
 
@@ -3781,6 +3793,14 @@ msgstr ""
 
 #: packs/core/adb-scrcpy/phone-touch.js packs/core/scroll-strips/patch.js packs/core/adb-scrcpy/README.md packs/core/scroll-strips/README.md
 msgid "On"
+msgstr ""
+
+#: packs/core/adb-scrcpy/phone-touch.js packs/core/adb-scrcpy/README.md
+msgid "On the phone"
+msgstr ""
+
+#: packs/core/adb-scrcpy/phone-touch.js
+msgid "Phone sound"
 msgstr ""
 
 #: packs/core/adb-scrcpy/phone-touch.js
