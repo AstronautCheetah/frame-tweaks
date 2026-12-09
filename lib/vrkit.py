@@ -288,6 +288,57 @@ class GripReader:
                 h["held"] = None
 
 
+
+# SteamVR's laser starts at the controller model's "tip" part and runs along that part's -Z. On a
+# Frame controller the tip is tilted 40° down from the controller's own forward axis (read from
+# SteamVR on a Frame); that is used when the model doesn't say.
+TIP_FALLBACK = [[1.0, 0.0, 0.0, 0.0], [0.0, 0.766, 0.643, -0.025], [0.0, -0.643, 0.766, 0.021]]
+
+
+def laser_ray(pose, tip):
+    """(origin, unit direction) of SteamVR's laser in tracking space, for a controller at pose
+    whose model's tip part is at tip (both rigid 3x4)."""
+    m = rigid_mul(pose, tip)
+    return [m[i][3] for i in range(3)], [-m[i][2] for i in range(3)]
+
+
+class LaserAim:
+    """Where each controller's laser points, worked out from its pose and its model's tip part:
+    for a panel that has to know it is being pointed at before SteamVR sends it any laser input
+    (Arrow Pad over a VR app). The model is asked once per controller."""
+
+    def __init__(self, vr):
+        self.vr, self.sys, self.rm = vr, vr.VRSystem(), vr.VRRenderModels()
+        self.tips = {}                          # device -> tip transform
+
+    def tip(self, d):
+        if d not in self.tips:
+            vr, t = self.vr, TIP_FALLBACK
+            try:
+                model = self.sys.getStringTrackedDeviceProperty(d, vr.Prop_RenderModelName_String)
+                ok, st = self.rm.getComponentState(model, "tip", vr.VRControllerState_t(),
+                                                   vr.RenderModel_ControllerMode_State_t())
+                if ok:
+                    m = st.mTrackingToComponentLocal.m
+                    t = [[m[r][c] for c in range(4)] for r in range(3)]
+            except Exception:
+                pass
+            self.tips[d] = t
+        return self.tips[d]
+
+    def rays(self):
+        """[(device, origin, direction)] for each controller SteamVR is tracking."""
+        vr, out = self.vr, []
+        poses = self.sys.getDeviceToAbsoluteTrackingPose(vr.TrackingUniverseStanding, 0, vr.k_unMaxTrackedDeviceCount)
+        for role in (vr.TrackedControllerRole_LeftHand, vr.TrackedControllerRole_RightHand):
+            d = self.sys.getTrackedDeviceIndexForControllerRole(role)
+            if d == vr.k_unTrackedDeviceIndexInvalid or d >= len(poses) or not poses[d].bPoseIsValid:
+                continue
+            m = poses[d].mDeviceToAbsoluteTracking.m
+            out.append((d, *laser_ray([[m[r][c] for c in range(4)] for r in range(3)], self.tip(d))))
+        return out
+
+
 # The left d-pad is one part in the model, which tilts one way per direction: the axis it turns
 # about (in its own frame, rest to pressed), measured on a Frame (7° for a direction, 10° on a
 # diagonal, which counts as neither).

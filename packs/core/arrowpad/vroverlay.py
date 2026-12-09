@@ -16,7 +16,9 @@ follows the laser's focus; the dashboard patch (vr-dashboard's panel-keyboard.js
 to the window it was typing into when it comes to the panel.
 While desktop mode has taken all input (Right Ctrl), the same note says so too.
 With the pad's Over VR apps setting on, it also stays up while a VR app runs with the dashboard
-closed (Moonlight XR's theater, say), where it stays put and the lasers reach it (shows()).
+closed (Moonlight XR's theater, say), where it stays put. The lasers reach it there only while one
+points at it (update_interactive): SteamVR gives an interactive overlay the controllers, which the
+VR app then loses, so the pad asks for that only while it's being pointed at.
 """
 import contextlib
 import glob
@@ -96,7 +98,15 @@ def shows(dashboard, over_apps, scene_pid):
     return bool(dashboard or (over_apps and scene_pid))
 
 
+# Over a VR app, how long the pad stays clickable after the last laser on it (or press, or drag)
+# left: the laser's own wobble at its edge shouldn't hand the controllers back and forth.
+AIM_LINGER_S = 0.4
+
+
 class OverlayHost:
+    # Over VR apps (update_interactive): what it knows before its first look
+    apps = aim = None
+    _scene, interactive, aim_until = 0, False, 0.0
     def __init__(self, pad, config):
         self.pad = pad
         self.config = config            # dict persisted by the pad (pos/scale/pinned/...)
@@ -120,16 +130,11 @@ class OverlayHost:
         # One pointer per laser, like Full Keyboard: hold a modifier with one hand and press a key
         # with the other. Events then say which laser (cursorIndex) they came from.
         self.ov.setOverlayFlag(self.input_handle, openvr.VROverlayFlags_MultiCursor, True)
-        # Over a VR app with the dashboard closed (Over VR apps), only this makes SteamVR's lasers
-        # reach the pad. It acts only while the pad shows, which without that setting is only with
-        # the dashboard, where overlays take the lasers anyway. (Set once, with the others above.)
-        with contextlib.suppress(Exception):
-            self.ov.setOverlayFlag(self.input_handle, openvr.VROverlayFlags_MakeOverlaysInteractiveIfVisible, True)
         try:
             self.apps = openvr.VRApplications()     # which VR app is the scene (Over VR apps)
+            self.aim = vrkit.LaserAim(openvr)       # whether a laser points at the pad (the same)
         except Exception:
-            self.apps = None
-        self._scene = 0
+            self.apps = self.aim = None
         self.input_size = (0, 0)        # widget pixels the mouse scale is set to
         # The cover: display only (no input method, so it never takes laser input), drawn above
         # the pad and holding the previous image. While the pad reloads a new image, which
@@ -661,12 +666,42 @@ class OverlayHost:
             self.follow_dashboard()
         if visible:
             self.watch_grab()
+        self.update_interactive(visible)
         self.pump(self.input_handle)            # the only overlay that takes laser input
         if self.dirty and visible and not getattr(self, "closed", False):   # (Close in pump: disconnected)
             self.render()
         timer, want = getattr(self, "timer", None), self.FAST_MS if self.visible else self.IDLE_MS
         if timer is not None and timer.interval() != want:
             timer.setInterval(want)
+
+    def pointed_at(self):
+        """Does a controller's laser point at the pad? (Worked out here: SteamVR sends the pad no
+        laser input until it's interactive.)"""
+        for _d, origin, direction in self.aim.rays():
+            ray = openvr.VROverlayIntersectionParams_t()
+            ray.eOrigin = openvr.TrackingUniverseStanding
+            for i in range(3):
+                ray.vSource.v[i], ray.vDirection.v[i] = origin[i], direction[i]
+            if self.ov.computeOverlayIntersection(self.input_handle, ray)[0]:
+                return True
+        return False
+
+    def update_interactive(self, visible):
+        """Over a VR app (Over VR apps, dashboard closed), SteamVR's lasers reach the pad only with
+        MakeOverlaysInteractiveIfVisible, and while it's on the controllers drive SteamVR's lasers
+        instead of the VR app (Moonlight XR couldn't be used). So on only while a laser points at
+        the pad, presses on it, or carries it, and a moment after; off with the dashboard, which
+        makes overlays interactive by itself."""
+        want = False
+        if visible and not self._dash and self.aim is not None:
+            now = time.monotonic()
+            if self.pressed or self.drag is not None or self.pointed_at():
+                self.aim_until = now + AIM_LINGER_S
+            want = now < self.aim_until
+        if want != self.interactive:
+            self.ov.setOverlayFlag(self.input_handle, openvr.VROverlayFlags_MakeOverlaysInteractiveIfVisible, want)
+            self.interactive = want
+            self.log_input(f"lasers {'on' if want else 'off'} over the VR app")
 
     def dashboard_grab(self, visible):
         """SteamVR's grab bar under the pad while Steam's keyboard is open (vrkit.DashboardGrab):

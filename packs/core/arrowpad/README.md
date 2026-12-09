@@ -180,9 +180,11 @@ the controller haptics (**Off**, **Light**, **Normal**), and on the VR pad **Ove
 
 **Over VR apps.** Off, the VR pad shows only with the dashboard, as Full Keyboard does. On, it
 stays up while a VR app runs with the dashboard closed too: Moonlight XR's screen, a game, Steam's
-theater for a flat game. There it stays where it was (Reset puts it in front of you), SteamVR's
-lasers reach it as usual, and its keys go to whatever has the keyboard: Moonlight XR passes them
-to your PC. It covers part of the view in a VR game, so leave it off unless you need it there.
+theater for a flat game. There it stays where it was (Reset puts it in front of you), and its keys
+go to whatever has the keyboard: Moonlight XR passes them to your PC. Point at it and SteamVR's
+laser appears, as with the dashboard; while it does, the controllers work the pad, not the app,
+which gets them back as soon as you point away. It covers part of the view in a VR game, so leave
+it off unless you need it there.
 
 From a terminal:
 

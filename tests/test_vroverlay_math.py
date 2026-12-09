@@ -283,6 +283,65 @@ class OverVRApps(unittest.TestCase):
         self.assertEqual(self.released, ["presses", "modifiers"])
 
 
+class LasersOverVRApps(unittest.TestCase):
+    """Over a VR app the pad is interactive (SteamVR's lasers, the app without its controllers)
+    only while a laser points at it, presses on it or carries it, and a moment after."""
+
+    def host(self, v, pointed):
+        o = v.OverlayHost.__new__(v.OverlayHost)
+        self.flags = []
+        v.openvr.VROverlayFlags_MakeOverlaysInteractiveIfVisible = 65536
+        o.ov = types.SimpleNamespace(setOverlayFlag=lambda h, flag, on: self.flags.append(on))
+        o.aim, o.input_handle, o._dash, o.pressed, o.drag = object(), 7, False, {}, None
+        o.pointed_at = lambda: pointed[0]
+        o.log_input = lambda msg: None
+        return o
+
+    def test_on_while_pointed_at_then_off(self):
+        v = load()
+        pointed, clock = [True], [100.0]
+        o = self.host(v, pointed)
+        with mock.patch.object(v.time, "monotonic", lambda: clock[0]):
+            o.update_interactive(True)
+            pointed[0] = False
+            clock[0] += v.AIM_LINGER_S / 2
+            o.update_interactive(True)                  # (the laser's wobble at the edge: still on)
+            clock[0] += v.AIM_LINGER_S
+            o.update_interactive(True)
+        self.assertEqual(self.flags, [True, False])
+
+    def test_a_press_keeps_it_on(self):
+        v = load()
+        clock = [100.0]
+        o = self.host(v, [False])
+        o.pressed = {0: "Ctrl"}
+        with mock.patch.object(v.time, "monotonic", lambda: clock[0]):
+            for _ in range(5):
+                clock[0] += 1
+                o.update_interactive(True)
+        self.assertEqual(self.flags, [True])
+
+    def test_never_with_the_dashboard_or_hidden(self):
+        v = load()
+        o = self.host(v, [True])
+        o._dash = True
+        o.update_interactive(True)
+        o._dash = False
+        o.update_interactive(False)
+        self.assertEqual(self.flags, [])
+
+
+class LaserRay(unittest.TestCase):
+    def test_from_the_tip_along_its_minus_z(self):
+        sys.path.insert(0, str(ROOT / "lib"))
+        import vrkit
+        pose = [[1.0, 0.0, 0.0, 1.0], [0.0, 1.0, 0.0, 1.5], [0.0, 0.0, 1.0, -2.0]]      # held level, not turned
+        origin, direction = vrkit.laser_ray(pose, vrkit.TIP_FALLBACK)
+        self.assertEqual([round(x, 3) for x in origin], [1.0, 1.475, -1.979])
+        self.assertEqual([round(x, 3) for x in direction], [0.0, -0.643, -0.766])     # forward, 40° down
+        self.assertAlmostEqual(math.hypot(*direction), 1.0, places=3)
+
+
 class AfterClose(unittest.TestCase):
     def test_nothing_reaches_steamvr_after_close(self):
         """Close is pressed inside pump(), and disconnects from SteamVR: the rest of that poll
