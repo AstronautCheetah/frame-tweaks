@@ -391,6 +391,16 @@ class Mic(PadTest):
             self.assertEqual(started[-1], [str(home / ".local/bin/dictate")])
 
 
+class OverVRApps(PadTest):
+    def test_the_setting_is_saved(self):
+        """Over VR apps (the VR pad's settings page): the overlay reads cfg["over_apps"], saved."""
+        self.pad.choose_setting("Over VR apps", "on")
+        self.assertIs(self.pad.cfg["over_apps"], True)
+        self.assertIs(json.loads(self.ap.CONFIG.read_text())["over_apps"], True)
+        self.pad.choose_setting("Over VR apps", "off")
+        self.assertIs(json.loads(self.ap.CONFIG.read_text())["over_apps"], False)
+
+
 class Scale(PadTest):
     def test_scale_given_beats_the_saved_size(self):
         """arrowpad --scale 1.5 (or ARROWPAD_SCALE): bigger keys even once a size was saved."""
@@ -535,6 +545,7 @@ def overlay_host(test):
     o.input_size = (test.pad.width(), test.pad.height())
     o.log_input = lambda msg: None                                       # (not /run/user's log)
     o.poll_error = 0.0
+    o.config, o.apps, o._scene = {}, None, 0                            # (Over VR apps off)
     return o
 
 

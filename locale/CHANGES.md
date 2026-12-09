@@ -46,3 +46,7 @@ adjust. Texts are JSON strings (`\n` is a new line). Don't edit by hand.
   - now: "On the phone"
 - New in `packs/core/adb-scrcpy/phone-touch.js:288`
   - now: "Phone sound"
+
+## 2026-12-09
+- New in `packs/core/arrowpad/arrowpad.py:416`
+  - now: "Over VR apps"

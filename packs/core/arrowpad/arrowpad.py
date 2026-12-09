@@ -413,7 +413,10 @@ THEMES = {
 THEME = dict(THEMES["graphite"])        # the current theme; set_theme() switches it in place
 HAPTIC_LEVELS = {"off": 0.0, "light": 0.5, "normal": 1.0}
 HAPTIC_NAMES = {"off": N_("Off"), "light": N_("Light"), "normal": N_("Normal")}
-SETTING_TITLES = {"Theme": N_("Theme"), "Haptics": N_("Haptics")}
+SETTING_TITLES = {"Theme": N_("Theme"), "Haptics": N_("Haptics"), "Over VR apps": N_("Over VR apps")}
+# VR only: whether the pad stays up while a VR app runs with the dashboard closed (Moonlight XR's
+# theater, say; vroverlay.shows). Off: only with the dashboard, as before.
+OVER_APPS_NAMES = {"off": N_("Off"), "on": N_("On")}
 
 
 def stylesheet(scale):
@@ -1146,7 +1149,8 @@ class ArrowPad(QWidget):
     def restyle(self):
         for (title, key), b in getattr(self, "setting_buttons", {}).items():
             chosen = (title == "Theme" and THEME["name"] == THEMES[key]["name"]) or \
-                     (title == "Haptics" and self.haptic_level == key)
+                     (title == "Haptics" and self.haptic_level == key) or \
+                     (title == "Over VR apps" and bool(self.cfg.get("over_apps")) == (key == "on"))
             self.set_state(b, "locked" if chosen else "off")
         for r, c, b in self.buttons:
             name = self.name_at(r, c)
@@ -1197,8 +1201,11 @@ class ArrowPad(QWidget):
         lay = QVBoxLayout(page)
         lay.setContentsMargins(0, 0, 0, 0)
         self.setting_buttons, self.setting_labels = {}, []
-        for title, options in (("Theme", [(k, _(v["name"])) for k, v in THEMES.items()]),
-                               ("Haptics", [(k, _(HAPTIC_NAMES[k])) for k in HAPTIC_LEVELS])):
+        rows = [("Theme", [(k, _(v["name"])) for k, v in THEMES.items()]),
+                ("Haptics", [(k, _(HAPTIC_NAMES[k])) for k in HAPTIC_LEVELS])]
+        if TARGET == "vr":
+            rows.append(("Over VR apps", [(k, _(v)) for k, v in OVER_APPS_NAMES.items()]))
+        for title, options in rows:
             lab = QLabel(_(SETTING_TITLES[title]))
             self.setting_labels.append(lab)
             lay.addWidget(lab)
@@ -1233,6 +1240,8 @@ class ArrowPad(QWidget):
             self.cfg["theme"] = key
             self.setStyleSheet(stylesheet(self.scale))
             self.update()
+        elif title == "Over VR apps":
+            self.cfg["over_apps"] = key == "on"     # (vroverlay reads it at its next look)
         else:
             self.haptic_level = key
             self.cfg["haptics"] = key

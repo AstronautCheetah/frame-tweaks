@@ -59,7 +59,9 @@ It sets up [ydotool](../ydotool/) (the helper it types through) and a private co
 
 **Arrow Pad**, in Steam's VR "+" menu and the desktop's app menu, opens the pad as its own
 SteamVR panel, like Full Keyboard. It shows while the dashboard is open; point at a key and pull
-the trigger to press it.
+the trigger to press it. With **Over VR apps** on (its settings), it also stays up while a VR app
+runs with the dashboard closed, such as [Moonlight XR](../../integrations/moonlight-xr/)'s screen,
+whose stream then gets its keys.
 
 The pad can also open inside desktop mode, as an always-on-top window: run `arrowpad --desktop`
 (in Konsole, say), or show **Arrow Pad (desktop window)** in the desktop's menu with KDE's Menu
@@ -172,8 +174,15 @@ while you hold it).
 ## Settings
 
 ⚙ on the toolbar opens the settings: Full Keyboard's two themes (**Graphite**, **Midnight**) and
-the controller haptics (**Off**, **Light**, **Normal**). Each pad remembers its own, with its
-place and size, in `~/.config/arrowpad.json` (desktop) or `~/.config/arrowpad-vr.json` (VR).
+the controller haptics (**Off**, **Light**, **Normal**), and on the VR pad **Over VR apps**
+(**Off**, the default, or **On**). Each pad remembers its own, with its place and size, in
+`~/.config/arrowpad.json` (desktop) or `~/.config/arrowpad-vr.json` (VR).
+
+**Over VR apps.** Off, the VR pad shows only with the dashboard, as Full Keyboard does. On, it
+stays up while a VR app runs with the dashboard closed too: Moonlight XR's screen, a game, Steam's
+theater for a flat game. There it stays where it was (Reset puts it in front of you), SteamVR's
+lasers reach it as usual, and its keys go to whatever has the keyboard: Moonlight XR passes them
+to your PC. It covers part of the view in a VR game, so leave it off unless you need it there.
 
 From a terminal:
 
@@ -233,7 +242,7 @@ arrowpad --quit          # close it (add --desktop or --vr to pick which)
 
 - Closing the dashboard lets go of any Ctrl, Alt or Super the VR panel had on, and of any key a
   laser is holding down, so your clicks don't turn into Ctrl+clicks, nor a key keep repeating,
-  while it's out of sight.
+  while it's out of sight. (Not while it stays up over a VR app: you can still see what's held.)
 - **Arrow Pad** (the desktop one) needs desktop mode to be running.
 - Controller haptics need SteamVR's own arm64 OpenVR library. Without it, the pad works without
   haptics, and the VR panel can't start.

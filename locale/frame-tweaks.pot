@@ -3791,10 +3791,6 @@ msgstr ""
 msgid "Notifications button"
 msgstr ""
 
-#: packs/core/adb-scrcpy/phone-touch.js packs/core/scroll-strips/patch.js packs/core/adb-scrcpy/README.md packs/core/scroll-strips/README.md
-msgid "On"
-msgstr ""
-
 #: packs/core/adb-scrcpy/phone-touch.js packs/core/adb-scrcpy/README.md
 msgid "On the phone"
 msgstr ""
@@ -4091,8 +4087,16 @@ msgstr ""
 msgid "Off"
 msgstr ""
 
+#: packs/core/arrowpad/arrowpad.py packs/core/adb-scrcpy/phone-touch.js packs/core/scroll-strips/patch.js packs/core/adb-scrcpy/README.md packs/core/scroll-strips/README.md
+msgid "On"
+msgstr ""
+
 #: packs/core/arrowpad/arrowpad.py
 msgid "Open the desktop's application menu (taps Super)"
+msgstr ""
+
+#: packs/core/arrowpad/arrowpad.py
+msgid "Over VR apps"
 msgstr ""
 
 #: packs/core/arrowpad/arrowpad.py

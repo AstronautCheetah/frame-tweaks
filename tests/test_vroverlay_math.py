@@ -215,6 +215,7 @@ class TakeBackPresses(unittest.TestCase):
         o.ov = types.SimpleNamespace(isDashboardVisible=lambda: False, hideOverlay=hidden.append)
         o.ticks, o._dash, o.visible, o.cover, o.input_handle = 0, True, True, None, 7
         o.hovered_devices, o.drag, o.grips, o.dirty = {1}, None, None, False
+        o.config, o.apps, o._scene = {}, None, 0
         o.pad.click_swap = types.SimpleNamespace(armed=None)
         o.pad.release_all_mods, o.pad.restyle = (lambda: calls.append("modifiers let go")), (lambda: None)
         o.pump = lambda handle: None
@@ -236,6 +237,52 @@ class TakeBackPresses(unittest.TestCase):
         self.assertTrue(o.closed)
 
 
+class OverVRApps(unittest.TestCase):
+    """Over VR apps: the pad stays up while a VR app (Moonlight XR's theater) runs with the
+    dashboard closed, keeps what the lasers hold, and stays put rather than ride the closed
+    dashboard."""
+
+    def test_when_it_shows(self):
+        v = load()
+        for dash, over, scene, want in ((True, False, 0, True), (False, False, 4321, False), (False, True, 0, False),
+                                        (False, True, 4321, True), (True, True, 4321, True)):
+            self.assertEqual(v.shows(dash, over, scene), want, (dash, over, scene))
+
+    def host(self, v, over_apps):
+        o = v.OverlayHost.__new__(v.OverlayHost)
+        self.hidden, self.followed, self.released = [], [], []
+        o.ov = types.SimpleNamespace(isDashboardVisible=lambda: False, hideOverlay=self.hidden.append)
+        o.apps = types.SimpleNamespace(getCurrentSceneProcessId=lambda: 4321)     # Moonlight XR
+        o.config = {"over_apps": over_apps}
+        o.ticks, o._dash, o.visible, o.cover, o.input_handle = 0, True, True, None, 7
+        o.hovered_devices, o.drag, o.grips, o.dirty, o.dash_held = {1}, None, None, False, False
+        o.pressed = {0: "Ctrl"}
+        o.cancel_presses = lambda: self.released.append("presses")
+        o.follow_dashboard = lambda: self.followed.append(1)
+        o.dashboard_grab = lambda visible: None
+        o.watch_grab = lambda: None
+        o.pump = lambda handle: None
+        o.pad = types.SimpleNamespace(click_swap=types.SimpleNamespace(armed=None), restyle=lambda: None,
+                                      release_all_mods=lambda: self.released.append("modifiers"))
+        return o
+
+    def test_the_dashboard_closing_over_a_vr_app_keeps_it(self):
+        v = load()
+        o = self.host(v, True)
+        for _ in range(10):
+            o.poll_once()
+        self.assertTrue(o.visible)
+        self.assertEqual((self.hidden, self.released, self.followed), ([], [], []))   # still there, Ctrl still held
+
+    def test_without_the_setting_it_goes_with_the_dashboard(self):
+        v = load()
+        o = self.host(v, False)
+        o.poll_once()
+        self.assertFalse(o.visible)
+        self.assertEqual(self.hidden, [7])
+        self.assertEqual(self.released, ["presses", "modifiers"])
+
+
 class AfterClose(unittest.TestCase):
     def test_nothing_reaches_steamvr_after_close(self):
         """Close is pressed inside pump(), and disconnects from SteamVR: the rest of that poll
@@ -243,6 +290,7 @@ class AfterClose(unittest.TestCase):
         v = load()
         o = v.OverlayHost.__new__(v.OverlayHost)
         o.ticks, o._dash, o.visible, o.drag, o.grips, o.dirty, o.input_handle = 1, True, True, None, None, True, 7
+        o.config, o.apps, o._scene = {}, None, 0
         o.pump = lambda handle: setattr(o, "closed", True)       # ✕ pressed
         o.render = lambda: self.fail("drew after Close")
         o.poll()
@@ -280,6 +328,7 @@ class Grips(unittest.TestCase):
         v = load()
         o = v.OverlayHost.__new__(v.OverlayHost)
         o.ticks, o._dash, o.visible, o.drag, o.dirty, o.input_handle = 1, True, True, None, False, 7
+        o.config, o.apps, o._scene = {}, None, 0
         o.hovered_devices, o.grip_drag, o.pump = set(), False, lambda handle: None
         o.grips = mock.Mock(poll=mock.Mock(return_value=[]))
         o.poll()

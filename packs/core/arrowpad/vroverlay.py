@@ -15,6 +15,8 @@ panel then (its panel-grab patch, vrkit.DashboardGrab), and moves it anywhere. S
 follows the laser's focus; the dashboard patch (vr-dashboard's panel-keyboard.js) hands it back
 to the window it was typing into when it comes to the panel.
 While desktop mode has taken all input (Right Ctrl), the same note says so too.
+With the pad's Over VR apps setting on, it also stays up while a VR app runs with the dashboard
+closed (Moonlight XR's theater, say), where it stays put and the lasers reach it (shows()).
 """
 import contextlib
 import glob
@@ -88,6 +90,12 @@ NOTE_PX = vrkit.NOTE_PX                    # its picture's width (vrkit.note_ima
 note_image = vrkit.note_image
 
 
+def shows(dashboard, over_apps, scene_pid):
+    """Is the pad up? With the dashboard, as Full Keyboard is; and with Over VR apps on, while a VR
+    app (the scene: Moonlight XR's theater, a game) runs with the dashboard closed."""
+    return bool(dashboard or (over_apps and scene_pid))
+
+
 class OverlayHost:
     def __init__(self, pad, config):
         self.pad = pad
@@ -112,6 +120,16 @@ class OverlayHost:
         # One pointer per laser, like Full Keyboard: hold a modifier with one hand and press a key
         # with the other. Events then say which laser (cursorIndex) they came from.
         self.ov.setOverlayFlag(self.input_handle, openvr.VROverlayFlags_MultiCursor, True)
+        # Over a VR app with the dashboard closed (Over VR apps), only this makes SteamVR's lasers
+        # reach the pad. It acts only while the pad shows, which without that setting is only with
+        # the dashboard, where overlays take the lasers anyway. (Set once, with the others above.)
+        with contextlib.suppress(Exception):
+            self.ov.setOverlayFlag(self.input_handle, openvr.VROverlayFlags_MakeOverlaysInteractiveIfVisible, True)
+        try:
+            self.apps = openvr.VRApplications()     # which VR app is the scene (Over VR apps)
+        except Exception:
+            self.apps = None
+        self._scene = 0
         self.input_size = (0, 0)        # widget pixels the mouse scale is set to
         # The cover: display only (no input method, so it never takes laser input), drawn above
         # the pad and holding the previous image. While the pad reloads a new image, which
@@ -474,8 +492,10 @@ class OverlayHost:
             self.ov.destroyOverlay(note)
 
     def reset_position(self):
-        """Beneath the dashboard like Full Keyboard (or in front of the headset without one)."""
-        anchor = self.dashboard_anchor(PLACE)
+        """Beneath the dashboard like Full Keyboard (or in front of the headset without one, and
+        while it shows over a VR app with the dashboard closed: that one's parts are where it was)."""
+        over_app = getattr(self, "visible", False) and not self._dash
+        anchor = None if over_app else self.dashboard_anchor(PLACE)
         # The panel's height as shown, collapsed too (metres per pixel as fit_size has them).
         w, h = self.size
         h_m = h * self.width_m / (self.pad.expanded_size.width() or w) if w else 0.8 * self.width_m
@@ -585,7 +605,13 @@ class OverlayHost:
         self.ticks += 1
         if self.ticks % 9 == 1 or not self.visible:     # dashboard open? ~5x a second is plenty
             self._dash = bool(self.ov.isDashboardVisible())
-        visible = self._dash
+            self._scene = 0
+            if self.config.get("over_apps") and self.apps is not None:
+                try:
+                    self._scene = self.apps.getCurrentSceneProcessId()
+                except Exception:
+                    self._scene = 0
+        visible = shows(self._dash, self.config.get("over_apps"), self._scene)
         if visible != self.visible:
             if visible:
                 if not self.dash_held:          # (held by SteamVR's bar: its picture shows instead)
@@ -629,8 +655,10 @@ class OverlayHost:
         self.dashboard_grab(visible)
         if self.drag is not None:
             self.drag_follow()                  # every tick, not just on laser moves
-        elif visible and self.ticks % 5 == 0 and not self.dash_held:
-            self.follow_dashboard()             # ride along with the dashboard, ~10x a second
+        elif visible and self._dash and self.ticks % 5 == 0 and not self.dash_held:
+            # ride along with the dashboard, ~10x a second (over a VR app without it, it stays put:
+            # the closed dashboard's parts keep wherever they were)
+            self.follow_dashboard()
         if visible:
             self.watch_grab()
         self.pump(self.input_handle)            # the only overlay that takes laser input
