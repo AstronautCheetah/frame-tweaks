@@ -75,6 +75,9 @@ installing again with Steam up adds it).
   `~/Games/MoonlightXRNative`. Your settings and pairing in `~/.config/moonlight-xr` stay
   (delete that folder too to forget them). Remove the library entry in Steam yourself (Manage →
   Remove non-Steam game from your library).
+- **While it streams** (1.4.0 and later, both on by default in its settings): it pauses the
+  Frame's Wireless Adapter hotspot when you stream over home Wi-Fi with nothing connected to the
+  hotspot, and turns it back on after; and it uses all the Frame's CPU cores.
 
 ## On your PC: Sunshine
 

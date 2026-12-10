@@ -14,8 +14,8 @@ say "$(t 'Downloading %s %s' "Moonlight XR for Frame" "$VER")"
 fetch_pinned moonlight-xr "$T/mlxr.tar.gz"
 tar -xzf "$T/mlxr.tar.gz" -C "$T"
 (cd "$T/MoonlightXRNative" && ./install.sh) || die "$(t "Moonlight XR's installer stopped (its log: %s)" "$HOME_DIR/install.log")"
-# Its README removes the dock icon with dock_icon.py from the unpacked release, which is gone by
-# then: kept beside the program for uninstall.sh.
-install -m644 "$T/MoonlightXRNative/dock_icon.py" "$HOME_DIR/.frame-tweaks-dock_icon.py"
+# (1.4.0 and later remove the dock icon with the program's own mlxr-frame-tools, which stays in
+# app/; the copy of dock_icon.py earlier versions needed for uninstall.sh goes)
+rm -f "$HOME_DIR/.frame-tweaks-dock_icon.py"
 install_desktop "$TWEAK_DIR/moonlight-xr.desktop"
 say "$(t 'Start it from your Steam library, the app menu, or Open on its row; pair with your PC on first start.')"
