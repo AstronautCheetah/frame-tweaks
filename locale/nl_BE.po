@@ -2312,7 +2312,7 @@ msgid "not available any more"
 msgstr "niet meer beschikbaar"
 
 # needs review
-#: gui/window_logic.py install.sh lib/common.sh lib/link.sh packs/bugfixes/auto-sleep/status.sh packs/bugfixes/tray-host/status.sh packs/core/bt-music-only/status.sh packs/core/charge-limit/status.sh packs/core/snip/status.sh packs/core/speech/status.sh packs/core/tools/status.sh packs/core/vr-dashboard/status.sh packs/core/vr-memory-guard/status.sh packs/integrations/moonlight-xr/status.sh packs/third-party/menu-icons/status.sh
+#: gui/window_logic.py install.sh lib/common.sh lib/link.sh packs/bugfixes/auto-sleep/status.sh packs/bugfixes/stuck-buttons/status.sh packs/bugfixes/tray-host/status.sh packs/core/bt-music-only/status.sh packs/core/charge-limit/status.sh packs/core/snip/status.sh packs/core/speech/status.sh packs/core/tools/status.sh packs/core/vr-dashboard/status.sh packs/core/vr-memory-guard/status.sh packs/integrations/moonlight-xr/status.sh packs/third-party/menu-icons/status.sh
 msgid "not installed"
 msgstr "niet geïnstalleerd"
 
@@ -3957,7 +3957,7 @@ msgstr ""
 "De Frame gaat nu in de slaapstand als de headset een tijdje in stand-by is: %s"
 
 # needs review
-#: packs/bugfixes/auto-sleep/status.sh
+#: packs/bugfixes/auto-sleep/status.sh packs/bugfixes/stuck-buttons/status.sh
 msgid "service not running (%s)"
 msgstr "dienst niet actief (%s)"
 
@@ -3972,6 +3972,79 @@ msgid ""
 "Frame Tweaks' fixes for problems in SteamOS, SteamVR and Steam themselves, until Valve fixes them: each one works around a bug found on a Frame, and checks whether your Frame still has it. A fix your SteamOS no longer needs isn't offered."
 msgstr ""
 "De oplossingen van Frame Tweaks voor problemen in SteamOS, SteamVR en Steam zelf, tot Valve ze oplost: elk ervan omzeilt een bug die op een Frame gevonden is, en controleert of je Frame die nog heeft. Een oplossing die je SteamOS niet meer nodig heeft, wordt niet aangeboden."
+
+# needs review
+#: packs/bugfixes/stuck-buttons/README.md
+msgid ""
+"A Bluetooth keyboard or mouse that loses a release keeps that key or button down for every app. On a Frame, a mouse button held that way sent clicks to desktop mode or the dashboard instead of the window being used, desktop mode took all input, and windows looked frozen until Unstick or a restart."
+msgstr ""
+"Een Bluetooth-toetsenbord of -muis die een loslating verliest, houdt die toets of knop ingedrukt voor alle apps. Op een Frame stuurde een muisknop die zo vastzat de klikken naar de bureaubladmodus of het dashboard in plaats van naar het venster in gebruik, nam de bureaubladmodus alle invoer over en leken vensters bevroren tot Los of een herstart."
+
+# needs review
+#: packs/bugfixes/stuck-buttons/README.md
+msgid ""
+"A small background service watches Bluetooth keyboards and mice. When one keeps a key or button down for 15 seconds without sending anything else, the release got lost on the way: it lets go of it, as Arrow Pad's Unstick does on a tap, and gives back the input desktop mode took meanwhile."
+msgstr ""
+"Een kleine achtergronddienst houdt Bluetooth-toetsenborden en -muizen in de gaten. Als er een een toets of knop 15 seconden ingedrukt houdt zonder iets anders te sturen, is de loslating onderweg verloren gegaan: de dienst laat hem los, zoals Los in het Pijltjesblok met een tik doet, en geeft de invoer terug die de bureaubladmodus intussen nam."
+
+# needs review
+#: packs/bugfixes/stuck-buttons/README.md
+msgid ""
+"Lets go of a key or mouse button a Bluetooth keyboard or mouse still holds after losing its release"
+msgstr ""
+"Laat een toets of muisknop los die een Bluetooth-toetsenbord of -muis nog vasthoudt nadat de loslating verloren ging"
+
+# needs review
+#: packs/bugfixes/stuck-buttons/README.md
+msgid "Release stuck Bluetooth keys"
+msgstr "Vastzittende Bluetooth-toetsen loslaten"
+
+# needs review
+#: packs/bugfixes/stuck-buttons/frame-tweaks-stuck-buttons packs/core/arrowpad/arrowpad.py
+msgid ""
+"Desktop mode had taken all input, so other windows didn't get it: given back."
+msgstr ""
+"De bureaubladmodus had alle invoer opgeëist, zodat andere vensters niets kregen: teruggegeven."
+
+# needs review
+#: packs/bugfixes/stuck-buttons/frame-tweaks-stuck-buttons
+msgid ""
+"Desktop mode has taken all input, so other windows don't get it: tap Unstick in Arrow Pad, or Right Ctrl on a keyboard."
+msgstr ""
+"De bureaubladmodus heeft alle invoer overgenomen, dus andere vensters krijgen ze niet: tik op Los in het Pijltjesblok, of op rechter Ctrl op een toetsenbord."
+
+# needs review
+#: packs/bugfixes/stuck-buttons/frame-tweaks-stuck-buttons share/applications/io.github.AstronautCheetah.FrameTweaks.desktop
+msgid "Frame Tweaks"
+msgstr "Frame Tweaks"
+
+# needs review
+#: packs/bugfixes/stuck-buttons/frame-tweaks-stuck-buttons
+msgid "Stuck key released"
+msgstr "Vastzittende toets losgelaten"
+
+# needs review
+#: packs/bugfixes/stuck-buttons/frame-tweaks-stuck-buttons
+msgid "watching {devices}"
+msgstr "houdt {devices} in de gaten"
+
+# needs review
+#: packs/bugfixes/stuck-buttons/frame-tweaks-stuck-buttons
+msgid "watching: no Bluetooth keyboard or mouse connected"
+msgstr "houdt in de gaten: geen Bluetooth-toetsenbord of -muis verbonden"
+
+# needs review
+#: packs/bugfixes/stuck-buttons/frame-tweaks-stuck-buttons
+msgid ""
+"{what} stayed held down after its release got lost, so clicks and typing went to the wrong window: released."
+msgstr ""
+"{what} bleef ingedrukt nadat de loslating verloren ging, dus klikken en typen gingen naar het verkeerde venster: losgelaten."
+
+# needs review
+#: packs/bugfixes/stuck-buttons/install.sh
+msgid "Stuck Bluetooth keys and buttons are now released by themselves: %s"
+msgstr ""
+"Vastzittende Bluetooth-toetsen en -knoppen worden nu vanzelf losgelaten: %s"
 
 # needs review
 #: packs/bugfixes/tray-host/README.md
@@ -4143,11 +4216,17 @@ msgstr "Knop bij de spiegel: volume lager"
 msgid "Mirror button: Volume up"
 msgstr "Knop bij de spiegel: volume hoger"
 
+# needs review
+#: packs/core/adb-scrcpy/README.md
+msgid "Phone sound (Both: Android 13 and later)"
+msgstr "Telefoongeluid (Beide: Android 13 en later)"
+
+# needs review
 #: packs/core/adb-scrcpy/README.md
 msgid ""
-"Picture, frame rate and the clipboard apply the next time the mirror starts (or its gear's Restart stream, in VR). Joystick speed and the mirror's buttons apply at once, and so does the time it disconnects after, counted from when you change it."
+"Picture, frame rate, the clipboard and the sound apply the next time the mirror starts (or its gear's Restart stream, in VR). Joystick speed and the mirror's buttons apply at once, and so does the time it disconnects after, counted from when you change it."
 msgstr ""
-"Beeld, framesnelheid en het klembord gelden vanaf de volgende start van de spiegel (of na Stream herstarten via het tandwiel, in VR). De joysticksnelheid en de knoppen bij de spiegel gelden meteen, net als de tijd waarna de verbinding vanzelf verbroken wordt, gerekend vanaf je wijziging."
+"Beeld, framesnelheid, het klembord en het geluid gelden vanaf de volgende start van de spiegel (of na Stream herstarten via het tandwiel, in VR). De joysticksnelheid en de knoppen bij de spiegel gelden meteen, net als de tijd waarna de verbinding vanzelf verbroken wordt, gerekend vanaf je wijziging."
 
 # needs review
 #: packs/core/adb-scrcpy/README.md
@@ -4175,9 +4254,9 @@ msgstr "De knoppen van de spiegel staan"
 # needs review
 #: packs/core/adb-scrcpy/README.md
 msgid ""
-"The phone mirror's stream, joystick scrolling, its clipboard, and when it disconnects by itself."
+"The phone mirror's stream, joystick scrolling, its clipboard and sound, and when it disconnects by itself."
 msgstr ""
-"De stream van de telefoonspiegel, scrollen met de joystick, het klembord en wanneer de verbinding vanzelf verbroken wordt."
+"De stream van de telefoonspiegel, scrollen met de joystick, het klembord en geluid, en wanneer de verbinding vanzelf verbroken wordt."
 
 # needs review
 #: packs/core/adb-scrcpy/README.md
@@ -4679,6 +4758,11 @@ msgstr "Onder"
 msgid "Bit rate (Mbit/s)"
 msgstr "Bitrate (Mbit/s)"
 
+# needs review
+#: packs/core/adb-scrcpy/phone-touch.js packs/core/adb-scrcpy/README.md
+msgid "Both"
+msgstr "Beide"
+
 #: packs/core/adb-scrcpy/phone-touch.js
 msgid "Buttons"
 msgstr "Knoppen"
@@ -4724,6 +4808,11 @@ msgstr "Framesnelheid (fps, maximaal)"
 
 # needs review
 #: packs/core/adb-scrcpy/phone-touch.js packs/core/adb-scrcpy/README.md
+msgid "In the headset"
+msgstr "In de headset"
+
+# needs review
+#: packs/core/adb-scrcpy/phone-touch.js packs/core/adb-scrcpy/README.md
 msgid "Joystick scrolling"
 msgstr "Scrollen met joystick"
 
@@ -4758,9 +4847,14 @@ msgid "Notifications button"
 msgstr "Meldingenknop"
 
 # needs review
-#: packs/core/adb-scrcpy/phone-touch.js packs/core/scroll-strips/patch.js packs/core/adb-scrcpy/README.md packs/core/scroll-strips/README.md
-msgid "On"
-msgstr "Aan"
+#: packs/core/adb-scrcpy/phone-touch.js packs/core/adb-scrcpy/README.md
+msgid "On the phone"
+msgstr "Op de telefoon"
+
+# needs review
+#: packs/core/adb-scrcpy/phone-touch.js
+msgid "Phone sound"
+msgstr "Telefoongeluid"
 
 # needs review
 #: packs/core/adb-scrcpy/phone-touch.js
@@ -4989,13 +5083,6 @@ msgstr "Del"
 # needs review
 #: packs/core/arrowpad/arrowpad.py
 msgid ""
-"Desktop mode had taken all input, so other windows didn't get it: given back."
-msgstr ""
-"De bureaubladmodus had alle invoer opgeëist, zodat andere vensters niets kregen: teruggegeven."
-
-# needs review
-#: packs/core/arrowpad/arrowpad.py
-msgid ""
 "Desktop mode has taken all input, so other windows don't get it, and didn't give it back: tap Right Ctrl on a keyboard."
 msgstr ""
 "De bureaubladmodus heeft alle invoer opgeëist, zodat andere vensters niets krijgen, en gaf die niet terug: druk op de rechter Ctrl-toets van een toetsenbord."
@@ -5137,9 +5224,19 @@ msgid "Off"
 msgstr "Uit"
 
 # needs review
+#: packs/core/arrowpad/arrowpad.py packs/core/adb-scrcpy/phone-touch.js packs/core/scroll-strips/patch.js packs/core/adb-scrcpy/README.md packs/core/scroll-strips/README.md
+msgid "On"
+msgstr "Aan"
+
+# needs review
 #: packs/core/arrowpad/arrowpad.py
 msgid "Open the desktop's application menu (taps Super)"
 msgstr "De Programmastarter van het bureaublad openen (drukt op Super)"
+
+# needs review
+#: packs/core/arrowpad/arrowpad.py
+msgid "Over VR apps"
+msgstr "Boven VR-apps"
 
 # needs review
 #: packs/core/arrowpad/arrowpad.py
@@ -6765,7 +6862,7 @@ msgstr ""
 "De eigen oplossingen en app-configuraties van Frame Tweaks voor de Steam Frame, en de hulpprogramma's die veel ervan nodig hebben: tools van andere projecten, geïnstalleerd met de aanpassingen die ze gebruiken en met vermelding van hun makers. Homebrew installeert de programma's die Dicteren, Schermknipsel en Android-spiegel gebruiken (whisper.cpp, tesseract, scrcpy); ydotool typt voor Pijltjesblok, Dicteren en Scrolstroken; Piper spreekt voor Voorlezen. Elk ervan is getest op een Frame en wordt in je persoonlijke map geïnstalleerd, zodat het SteamOS-updates overleeft en netjes te verwijderen is (Laadlimiet voor de batterij voegt ook een udev-regel toe in /etc, die SteamOS-updates behouden)."
 
 # needs review
-#: packs/core/pack.md packs/core/charge-limit/README.md packs/core/bt-music-only/README.md packs/integrations/pack.md packs/third-party/pack.md packs/bugfixes/pack.md
+#: packs/core/pack.md packs/core/charge-limit/README.md packs/core/bt-music-only/README.md packs/integrations/pack.md packs/third-party/pack.md packs/bugfixes/pack.md packs/bugfixes/stuck-buttons/README.md
 msgid "Hardware"
 msgstr "Hardware"
 
@@ -9977,11 +10074,6 @@ msgstr "SteamVR draait niet: Achterover start mee met SteamVR."
 
 # needs review
 #: share/applications/io.github.AstronautCheetah.FrameTweaks.desktop
-msgid "Frame Tweaks"
-msgstr "Frame Tweaks"
-
-# needs review
-#: share/applications/io.github.AstronautCheetah.FrameTweaks.desktop
 msgid "Install, check and remove Steam Frame desktop-mode tweaks"
 msgstr ""
 "Aanpassingen voor de bureaubladmodus van de Steam Frame installeren, controleren en verwijderen"
@@ -10363,3 +10455,14 @@ msgstr "Installatieprogramma voor aanpassingen"
 #~ # needs review
 #~ msgid "Arrow Pad (VR window)"
 #~ msgstr "Pijltjesblok (VR-venster)"
+
+#~ msgid ""
+#~ "Picture, frame rate and the clipboard apply the next time the mirror starts (or its gear's Restart stream, in VR). Joystick speed and the mirror's buttons apply at once, and so does the time it disconnects after, counted from when you change it."
+#~ msgstr ""
+#~ "Beeld, framesnelheid en het klembord gelden vanaf de volgende start van de spiegel (of na Stream herstarten via het tandwiel, in VR). De joysticksnelheid en de knoppen bij de spiegel gelden meteen, net als de tijd waarna de verbinding vanzelf verbroken wordt, gerekend vanaf je wijziging."
+
+#~ # needs review
+#~ msgid ""
+#~ "The phone mirror's stream, joystick scrolling, its clipboard, and when it disconnects by itself."
+#~ msgstr ""
+#~ "De stream van de telefoonspiegel, scrollen met de joystick, het klembord en wanneer de verbinding vanzelf verbroken wordt."
