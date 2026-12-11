@@ -77,7 +77,9 @@ installing again with Steam up adds it).
   Remove non-Steam game from your library).
 - **While it streams** (1.4.0 and later, both on by default in its settings): it pauses the
   Frame's Wireless Adapter hotspot when you stream over home Wi-Fi with nothing connected to the
-  hotspot, and turns it back on after; and it uses all the Frame's CPU cores.
+  hotspot, and turns it back on after; and it uses all the Frame's CPU cores. From 1.5.0 it
+  also sends the headset's microphone to a PC that accepts one (an Apollo build with microphone
+  support; Sunshine doesn't yet): turn that off in its Settings, Audio.
 
 ## On your PC: Sunshine
 
