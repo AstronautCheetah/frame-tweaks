@@ -5,11 +5,11 @@
 PyQt6==6.12.1
 PyQt6-Qt6==6.12.1
 PyQt6_sip==13.13.1
-openvr==2.12.1401
+openvr==2.18.401
 jeepney==0.9.0
-onnx-asr==0.12.0
+onnx-asr==0.13.0
 onnxruntime==1.32.0
 numpy==2.5.5
-flatbuffers==25.12.19
+flatbuffers==26.12.11
 packaging==26.4
 protobuf==7.37.0

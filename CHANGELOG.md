@@ -20,7 +20,8 @@
 - **Newer versions, tried on a Frame:** Moonlight XR 1.5.0 (3D on the headset's GPU, 10-bit 3D,
   and the headset's microphone to a PC that accepts one, which you can turn off in its Settings,
   Audio; 1.4.0 before it pauses the Wireless Adapter hotspot while streaming over home Wi-Fi when
-  nothing uses it), and protobuf 7.37.0.
+  nothing uses it), protobuf 7.37.0, the openvr bindings 2.18.401 (OpenVR 2.18.4), onnx-asr
+  0.13.0 with Parakeet's newer settings file, and flatbuffers 26.12.11.
 
 ### Fixed
 - **Sleep when idle in VR left the Frame unable to wake:** it now sleeps the way the power button
