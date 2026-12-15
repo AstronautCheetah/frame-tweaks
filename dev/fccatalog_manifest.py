@@ -1,11 +1,9 @@
 # Copied unchanged from frame-commons/catalog's checker, fccatalog/manifest.py at commit
-# 99d06d6e03e9ce37ad2891e2569edb91380af0d7 (https://github.com/frame-commons/catalog), so
+# e691aae94e4ecc0d4cb37162a6fe9dc32984d314 (https://github.com/frame-commons/catalog), so
 # steam-frame.yml is checked here exactly as the catalog checks it (dev/steam_frame_yml.py uses it).
 # Update it from there, unchanged. Its licence (the catalog's LICENSE file):
 #
-# MIT License (the code). The spec in spec/ and the catalog data (catalog.json, the
-# README tables, COMPAT.md, data/) and the field guide (GUIDE.md) are CC0 1.0: see spec/LICENSE.
-#
+# MIT License
 #
 # Copyright (c) 2026 frame-commons contributors
 #
@@ -145,7 +143,7 @@ def _parse(text):
         tested = tested[-MAX_ITEMS:]
     out["tested"] = []
     for n, rec in enumerate(tested, 1):
-        rec_out, rec_problems = _test_record(rec)
+        rec_out, rec_problems = check_test_record(rec)
         problems += [f"tested[{n}]: {p}" for p in rec_problems]
         if not rec_problems:
             out["tested"].append(rec_out)
@@ -155,7 +153,8 @@ def _parse(text):
     return out
 
 
-def _test_record(rec):
+def check_test_record(rec):
+    """One `tested:` record checked on its own: (clean dict, problems). Issue reports reuse it (reports.py)."""
     if not isinstance(rec, dict):
         return None, ["must be a mapping like { steamos: \"0.4.5\", date: 2026-10-20, result: works }"]
     problems = []
