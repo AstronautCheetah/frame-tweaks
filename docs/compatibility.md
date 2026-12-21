@@ -32,6 +32,7 @@ Marks: ✔ works; ! needs attention; ⟳ works after a SteamVR restart; · not i
 | `signal` | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
 | `snip` | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
 | `speech` | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
+| `stuck-buttons` | ✔ |  |  |  |  |  |
 | `tools` | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
 | `tray-host` | ✔ | ✔ | ✔ | ✔ | ✔ |  |
 | `vr-dashboard` | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
