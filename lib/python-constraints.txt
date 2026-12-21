@@ -2,9 +2,9 @@
 # file through lib/common.sh pip_pinned, which falls back to the newest versions, with a warning,
 # only when these can't be installed on this Python). dev/check-pins.sh reports newer ones;
 # dev/bump-pin.py python moves to them.
-PyQt6==6.12.1
+PyQt6==6.12.2
 PyQt6-Qt6==6.12.1
-PyQt6_sip==13.13.1
+PyQt6_sip==13.13.2
 openvr==2.18.401
 jeepney==0.9.0
 onnx-asr==0.13.0
@@ -12,4 +12,4 @@ onnxruntime==1.32.0
 numpy==2.5.5
 flatbuffers==26.12.11
 packaging==26.4
-protobuf==7.37.0
+protobuf==7.37.1
