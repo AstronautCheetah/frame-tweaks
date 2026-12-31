@@ -4,12 +4,12 @@ Each tweak's status on the SteamOS and SteamVR builds it was checked on, newest 
 
 Marks: ✔ works; ! needs attention; ⟳ works after a SteamVR restart; · not installed; ✘ broken.
 
-| Tweak | SteamOS 0.5.11<br>20261201.6121205<br>SteamVR 2.19.5 | SteamOS 0.5.11<br>20261125.6132624<br>SteamVR 2.19.5 | SteamOS 0.5.10<br>20261118.6185655<br>SteamVR 2.19.3 | SteamOS 0.5.9<br>20261113.6134720<br>SteamVR 2.19.3 | SteamOS 0.5.8<br>20261106.6144341<br>SteamVR 2.19.2 | SteamOS 0.5.6<br>20261022.6153909<br>SteamVR 2.18.2 |
+| Tweak | SteamOS 0.5.12<br>20261214.6151335<br>SteamVR 2.19.7 | SteamOS 0.5.11<br>20261201.6121205<br>SteamVR 2.19.5 | SteamOS 0.5.11<br>20261125.6132624<br>SteamVR 2.19.5 | SteamOS 0.5.10<br>20261118.6185655<br>SteamVR 2.19.3 | SteamOS 0.5.9<br>20261113.6134720<br>SteamVR 2.19.3 | SteamOS 0.5.8<br>20261106.6144341<br>SteamVR 2.19.2 |
 |---|---|---|---|---|---|---|
 | `adb-scrcpy` | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
 | `arrowpad` | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
-| `auto-sleep` | ✔ | ✔ | ✔ | ✔ |  |  |
-| `bt-music-only` | ✔ | ✔ | ✔ | ✔ | ! |  |
+| `auto-sleep` | ✔ | ✔ | ✔ | ✔ | ✔ |  |
+| `bt-music-only` | ✔ | ✔ | ✔ | ✔ | ✔ | ! |
 | `charge-limit` | · | · | · | · | · | · |
 | `claude-desktop` | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
 | `clipboard` | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
@@ -19,12 +19,12 @@ Marks: ✔ works; ! needs attention; ⟳ works after a SteamVR restart; · not i
 | `firefox` | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
 | `float-grab` | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
 | `float-return` | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
-| `frame-passthrough-pip` | ✔ | ✔ | ✔ | ✔ | ✔ | ! |
+| `frame-passthrough-pip` | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
 | `full-keyboard` | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
 | `homebrew` | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
 | `knockthru` | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
 | `menu-icons` | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
-| `moonlight-xr` | ✔ | ✔ | ✔ | ✔ | ✔ |  |
+| `moonlight-xr` | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
 | `nordvpn` | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
 | `perf-overlay` | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
 | `recline` | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
@@ -32,9 +32,9 @@ Marks: ✔ works; ! needs attention; ⟳ works after a SteamVR restart; · not i
 | `signal` | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
 | `snip` | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
 | `speech` | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
-| `stuck-buttons` | ✔ |  |  |  |  |  |
+| `stuck-buttons` | ✔ | ✔ |  |  |  |  |
 | `tools` | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
-| `tray-host` | ✔ | ✔ | ✔ | ✔ | ✔ |  |
+| `tray-host` | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
 | `vr-dashboard` | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
 | `vr-memory-guard` | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
 | `wallet` | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
@@ -43,4 +43,3 @@ Marks: ✔ works; ! needs attention; ⟳ works after a SteamVR restart; · not i
 ## Notes
 
 - **bt-music-only** on SteamOS 0.5.8 (20261106.6144341): Applies when WirePlumber restarts: restart the Frame, or ↻ Reinstall with SteamVR closed
-- **frame-passthrough-pip** on SteamOS 0.5.6 (20261022.6153909): installed; restart SteamVR to load it
