@@ -492,7 +492,7 @@ msgstr ""
 "Kiezen welke apps met de gedeelde KDE-portefeuille openen; hem vergrendelen of ontgrendelen"
 
 # needs review
-#: gui/frame-tweaks-gui.py packs/core/snip/frame-snip packs/core/adb-scrcpy/phone packs/core/adb-scrcpy/phone-touch.js packs/core/scroll-strips/patch.js
+#: gui/frame-tweaks-gui.py packs/core/adb-scrcpy/phone packs/core/adb-scrcpy/phone-touch.js packs/core/scroll-strips/patch.js
 msgid "Close"
 msgstr "Sluiten"
 
@@ -3065,6 +3065,13 @@ msgstr "Nu actief."
 
 # needs review
 #: lib/common.sh
+msgid ""
+"Arch Linux ARM's mirrors didn't answer for %s (no network, or it dropped for a moment): try again"
+msgstr ""
+"De mirrors van Arch Linux ARM antwoordden niet voor %s (geen netwerk, of het viel even weg): probeer opnieuw"
+
+# needs review
+#: lib/common.sh
 msgid "Could not save the setting in %s."
 msgstr "Kon de instelling niet opslaan in %s."
 
@@ -5054,7 +5061,7 @@ msgid "Bksp"
 msgstr "⌫"
 
 # needs review
-#: packs/core/arrowpad/arrowpad.py
+#: packs/core/arrowpad/arrowpad.py packs/core/snip/frame-snip
 msgid "Close (hold it)"
 msgstr "Sluiten (ingedrukt houden)"
 
@@ -7188,6 +7195,11 @@ msgstr ""
 #: packs/core/snip/frame-snip
 msgid "Finished."
 msgstr "Klaar."
+
+# needs review
+#: packs/core/snip/frame-snip
+msgid "Hold ✕ to close Narrate"
+msgstr "Houd ✕ ingedrukt om Voorlezen te sluiten"
 
 # needs review
 #: packs/core/snip/frame-snip

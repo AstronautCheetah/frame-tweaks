@@ -455,7 +455,7 @@ msgid "Choose which apps open with the shared KDE wallet; lock or unlock it"
 msgstr ""
 "Elige qué apps se abren con la cartera de KDE compartida; bloquéala o desbloquéala"
 
-#: gui/frame-tweaks-gui.py packs/core/snip/frame-snip packs/core/adb-scrcpy/phone packs/core/adb-scrcpy/phone-touch.js packs/core/scroll-strips/patch.js
+#: gui/frame-tweaks-gui.py packs/core/adb-scrcpy/phone packs/core/adb-scrcpy/phone-touch.js packs/core/scroll-strips/patch.js
 msgid "Close"
 msgstr "Cerrar"
 
@@ -2764,6 +2764,13 @@ msgstr "Activo desde el próximo inicio de SteamVR."
 msgid "Active now."
 msgstr "Activo ahora."
 
+# needs review
+#: lib/common.sh
+msgid ""
+"Arch Linux ARM's mirrors didn't answer for %s (no network, or it dropped for a moment): try again"
+msgstr ""
+"Los servidores espejo de Arch Linux ARM no respondieron para %s (no hay red, o se cortó un momento): inténtalo de nuevo"
+
 #: lib/common.sh
 msgid "Could not save the setting in %s."
 msgstr "No se pudo guardar la opción en %s."
@@ -4550,7 +4557,7 @@ msgid "Bksp"
 msgstr "Retro"
 
 # needs review
-#: packs/core/arrowpad/arrowpad.py
+#: packs/core/arrowpad/arrowpad.py packs/core/snip/frame-snip
 msgid "Close (hold it)"
 msgstr "Cerrar (mantenlo presionado)"
 
@@ -6461,6 +6468,11 @@ msgstr ""
 #: packs/core/snip/frame-snip
 msgid "Finished."
 msgstr "Terminado."
+
+# needs review
+#: packs/core/snip/frame-snip
+msgid "Hold ✕ to close Narrate"
+msgstr "Mantén presionada ✕ para cerrar Narrar"
 
 #: packs/core/snip/frame-snip
 msgid "Image copied to the clipboard."

@@ -491,7 +491,7 @@ msgstr ""
 "Choisir quelles applications s'ouvrent avec le portefeuille KDE partagé ; le verrouiller ou le déverrouiller"
 
 # needs review
-#: gui/frame-tweaks-gui.py packs/core/snip/frame-snip packs/core/adb-scrcpy/phone packs/core/adb-scrcpy/phone-touch.js packs/core/scroll-strips/patch.js
+#: gui/frame-tweaks-gui.py packs/core/adb-scrcpy/phone packs/core/adb-scrcpy/phone-touch.js packs/core/scroll-strips/patch.js
 msgid "Close"
 msgstr "Fermer"
 
@@ -3076,6 +3076,13 @@ msgstr "Actif dès maintenant."
 
 # needs review
 #: lib/common.sh
+msgid ""
+"Arch Linux ARM's mirrors didn't answer for %s (no network, or it dropped for a moment): try again"
+msgstr ""
+"Les miroirs d'Arch Linux ARM n'ont pas répondu pour %s (pas de réseau, ou une brève coupure) : réessayez"
+
+# needs review
+#: lib/common.sh
 msgid "Could not save the setting in %s."
 msgstr "Impossible d'enregistrer le paramètre dans %s."
 
@@ -5074,7 +5081,7 @@ msgid "Bksp"
 msgstr "⌫"
 
 # needs review
-#: packs/core/arrowpad/arrowpad.py
+#: packs/core/arrowpad/arrowpad.py packs/core/snip/frame-snip
 msgid "Close (hold it)"
 msgstr "Fermer (maintenir)"
 
@@ -7210,6 +7217,11 @@ msgstr ""
 #: packs/core/snip/frame-snip
 msgid "Finished."
 msgstr "Terminé."
+
+# needs review
+#: packs/core/snip/frame-snip
+msgid "Hold ✕ to close Narrate"
+msgstr "Maintenez ✕ pour fermer la lecture"
 
 # needs review
 #: packs/core/snip/frame-snip
