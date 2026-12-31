@@ -2,8 +2,8 @@
 # release was tested with. The weekly upstream check (dev/check-upstream.sh) opens an issue when
 # upstream moves past them; scrcpy's major version is also enforced by adb-scrcpy/phone-touch
 # (SCRCPY_TESTED); for the others, installs keep a working copy if a new build won't run here.
-scrcpy=5.1
-android-tools=37.0.1-1
+scrcpy=5.2
+android-tools=37.0.1-3
 ydotool=1.0.4-3
 # What SteamOS provides (the Frame: 0.4.5 build 20261007, the same on 0.5.6 build 20261022): an Arch Linux ARM build needing more is
 # flagged before anyone installs it. The oldest SteamOS still in use sets these: 0.5.8 (build
