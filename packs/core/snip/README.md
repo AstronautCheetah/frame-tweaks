@@ -136,8 +136,10 @@ The panel has:
   when desktop mode isn't running or its clipboard has neither text nor a picture.
 - **⚙ Settings:** Narrate's engine (Piper or eSpeak NG) and language, with **Apply**. The same
   settings are on this tweak's ⚙ button in the Frame Tweaks window, with the reading speed.
-- **Close** (✕), and **Collapse** at either end of the bottom row. Collapse shrinks the panel to a
-  single Expand icon, right where you pressed it; reading carries on.
+- **Close** (✕), and **Collapse** at either end of the bottom row. Close needs a short hold, as
+  on Arrow Pad: it fills with red and closes when full, after 0.8 s, so a press aimed past the
+  panel doesn't stop the reading; let go sooner and a note says to hold it. Collapse shrinks the
+  panel to a single Expand icon, right where you pressed it; reading carries on.
 
 Narrating another snip while the panel is open reuses it, where it is.
 

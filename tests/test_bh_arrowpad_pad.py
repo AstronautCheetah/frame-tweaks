@@ -235,42 +235,58 @@ class SlideNote(PadTest):
 
 
 class HoldToClose(PadTest):
-    """✕ closes the pad only when held (HOLD_TO_CLOSE_MS): a stray press, aimed past the VR panel at
-    the dashboard's app list behind it, closed it."""
+    """✕ closes the pad only when held (lib/holdclose.py): a stray press, aimed past the VR panel
+    at the dashboard's app list behind it, closed it. While held it fills with red, step by step."""
     def setUp(self):
         super().setUp()
         self.closed, self.hints = [], []
         for p in (mock.patch.object(self.pad, "close", lambda: self.closed.append(1)),
-                  mock.patch.object(self.ap.QToolTip, "showText", lambda pos, text, w=None: self.hints.append(text))):
+                  mock.patch.object(self.ap.holdclose, "tooltip", lambda b, text: self.hints.append(text))):
             p.start()
             self.addCleanup(p.stop)
+        self.hold = self.pad.close_hold
+
+    def hold_steps(self, n):
+        for _ in range(n):
+            self.hold.timer.timeout.emit()
 
     def test_a_tap_doesnt_close_and_says_how(self):
         b = self.pad.tools["close"]
         self.mouse(b, "press")
-        self.assertEqual(b.property("state"), "armed")              # (red while held)
+        self.assertEqual(self.hold.step, 1)
+        self.assertIn("#c0392b", b.styleSheet())                     # (red, filling)
         self.mouse(b, "release")
         self.assertEqual((self.closed, self.hints), ([], ["Hold ✕ to close Arrow Pad"]))
-        self.assertEqual(b.property("state"), "off")
-        self.assertFalse(self.pad.close_timer.isActive())
+        self.assertEqual((self.hold.step, b.styleSheet()), (0, ""))
+        self.assertFalse(self.hold.timer.isActive())
 
-    def test_held_it_closes(self):
+    def test_held_it_fills_then_closes(self):
         b = self.pad.tools["close"]
         self.mouse(b, "press")
-        self.assertEqual(self.pad.close_timer.interval(), self.ap.HOLD_TO_CLOSE_MS)
-        self.pad.close_timer.timeout.emit()                         # (held long enough)
+        self.assertEqual(self.hold.timer.interval() * self.hold.steps, self.ap.holdclose.HOLD_MS)
+        sheets = []
+        for _ in range(self.hold.steps - 2):
+            self.hold_steps(1)
+            sheets.append(b.styleSheet())
+        self.assertEqual(len(set(sheets)), len(sheets))              # (a new fill each step)
+        self.assertEqual(self.closed, [])
+        self.hold_steps(1)                                          # (held long enough)
         self.assertEqual(self.closed, [1])
         self.mouse(b, "release")
         self.assertEqual(self.hints, [])
 
     def test_let_go_off_it_doesnt_close(self):
         """Let go off ✕ (Qt sends no "released" for that, as the VR panel's taken-back presses
-        are): when the hold is up, it isn't held any more, so nothing closes."""
+        are): at the next step it isn't held any more, so nothing closes."""
         b = self.pad.tools["close"]
         self.mouse(b, "press")
         self.mouse(b, "release", on=False)
-        self.pad.close_timer.timeout.emit()
-        self.assertEqual((self.closed, b.property("state")), ([], "off"))
+        self.hold_steps(self.hold.steps)
+        self.assertEqual((self.closed, self.hold.step, b.styleSheet()), ([], 0, ""))
+
+    def test_the_vr_panel_redraws_each_step(self):
+        """The VR panel's signature (vroverlay mark_dirty) has the fill's step: each one shows."""
+        self.assertIn('"close_hold", None), "step"', (PAD / "vroverlay.py").read_text())
 
 
 class TakenBack(PadTest):

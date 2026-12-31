@@ -219,7 +219,7 @@ class OverlayHost:
         p = self.pad
         sig = (p.layer, tuple(p.mod_state.values()), p.dictation_state(), p.pinned, p.lang, p.scale,
                p.click_swap.armed, p.settings_page.isVisible(), p.haptic_level, p.cfg.get("theme"), p.collapsed,
-               getattr(p, "close_armed", False))
+               getattr(getattr(p, "close_hold", None), "step", 0))   # (✕ filling: each step shows)
         if sig != getattr(self, "_sig", None):
             self._sig = sig
             # Colour the buttons for this state *before* the redraw: the pad's own mic refresh

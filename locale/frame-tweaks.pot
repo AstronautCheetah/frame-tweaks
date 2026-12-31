@@ -381,7 +381,7 @@ msgstr ""
 msgid "Choose which apps open with the shared KDE wallet; lock or unlock it"
 msgstr ""
 
-#: gui/frame-tweaks-gui.py packs/core/snip/frame-snip packs/core/adb-scrcpy/phone packs/core/adb-scrcpy/phone-touch.js packs/core/scroll-strips/patch.js
+#: gui/frame-tweaks-gui.py packs/core/adb-scrcpy/phone packs/core/adb-scrcpy/phone-touch.js packs/core/scroll-strips/patch.js
 msgid "Close"
 msgstr ""
 
@@ -3950,7 +3950,7 @@ msgctxt "key legend"
 msgid "Bksp"
 msgstr ""
 
-#: packs/core/arrowpad/arrowpad.py
+#: packs/core/arrowpad/arrowpad.py packs/core/snip/frame-snip
 msgid "Close (hold it)"
 msgstr ""
 
@@ -5584,6 +5584,10 @@ msgstr ""
 
 #: packs/core/snip/frame-snip
 msgid "Finished."
+msgstr ""
+
+#: packs/core/snip/frame-snip
+msgid "Hold ✕ to close Narrate"
 msgstr ""
 
 #: packs/core/snip/frame-snip

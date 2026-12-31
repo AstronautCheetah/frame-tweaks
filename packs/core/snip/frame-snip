@@ -427,6 +427,7 @@ else:
 import ftconf  # noqa: E402  (settings files: lib/ftconf.py, installed beside i18n.py)
 import vrkit  # noqa: E402  (SteamVR poses, grips and haptics: lib/vrkit.py, the same)
 import needs  # noqa: E402  ("this needs a tweak that isn't installed": lib/needs.py, the same)
+import holdclose  # noqa: E402  (hold ✕ to close, filling with red: lib/holdclose.py, the same)
 from PyQt6.QtCore import (QEvent, QObject, QPoint, QPointF, QProcess, QProcessEnvironment, QRect, Qt, QTimer,
                           pyqtSignal)  # noqa: E402
 from PyQt6.QtNetwork import QLocalServer, QLocalSocket                            # noqa: E402
@@ -1413,6 +1414,7 @@ class NarrationWindow(QWidget):
                    " min-width: 50px; }"
                    "QPushButton:disabled { color: #3a434d; }")
     MINI_MARGIN = 14                              # around Expand: something to grab it by
+    REST = "#232a32"                              # a button's background (STYLE): ✕'s, not yet filled
     pasted = pyqtSignal(object)                   # Paste's result, from its thread (take_paste)
     PANEL_BG, PANEL_RADIUS = QColor("#0b1016"), 20    # Arrow Pad's surface colour and corner radius
 
@@ -1501,7 +1503,7 @@ class NarrationWindow(QWidget):
         for l in (left_lay, right_lay):
             l.setContentsMargins(0, 0, 0, 0)
         close = QPushButton()
-        icon_button(close, "window-close", N_("Close"))
+        icon_button(close, "window-close", N_("Close (hold it)"))
         snip = QPushButton()                      # a new snip; it's read here (see load)
         icon_button(snip, "select-rectangular", N_("Snip something new: it's read here"))
         snip.clicked.connect(start_snip)
@@ -1509,7 +1511,11 @@ class NarrationWindow(QWidget):
         icon_button(gear, "configure", N_("Settings: Narrate's voice and language"))
         gear.setIcon(gear_icon())
         gear.clicked.connect(self.open_config)
-        close.clicked.connect(self.close)
+        # A hold, not a click, as on Arrow Pad: a press aimed past the VR panel, at the dashboard's
+        # menu behind it, closed it (and stopped the reading). It fills with red, then closes.
+        self.show_hint = None                   # (the VR panel's note, NarrationOverlay; else a tooltip)
+        self.close_hold = holdclose.HoldToClose(close, lambda: self.close(), lambda: _("Hold ✕ to close Narrate"),
+                                                lambda: self.REST, hint=self.close_hint)
         right_lay.addWidget(close)
         # Show text / Show image: on the left, after Collapse (the panel's)
         self.view_button = tr_text(QPushButton(), N_("Show text"))
@@ -1825,6 +1831,13 @@ class NarrationWindow(QWidget):
             self.narrator.stop()
             self.show_stopped(N_("Stopped."))
 
+    def close_hint(self, text):
+        """Let go of ✕ before it filled: under the VR panel (no tooltips there), else a tooltip."""
+        if self.show_hint is not None:
+            self.show_hint(text)
+        else:
+            holdclose.tooltip(self.close_hold.button, text)
+
     def closeEvent(self, ev):
         self.narrator.cleanup()
         super().closeEvent(ev)
@@ -1861,6 +1874,7 @@ class NarrationOverlay(QObject):
         self.h = self.ov.createOverlay(key, "Screen snip")
         self.cover = self.ov.createOverlay(key + ".cover", "Screen snip")
         self.note = None                            # the note under it while it can only slide
+        self.hinting, self.hint_shown = False, 0    # the note is a hint (Hold ✕ to close): show_hint
         try:                                        # SteamVR's grab bar under it while the keyboard is open
             self.dash_grab = vrkit.DashboardGrab(key)
         except Exception:
@@ -1898,6 +1912,11 @@ class NarrationOverlay(QObject):
         self.poll_timer = QTimer(self, interval=22, timeout=self.guarded(self.poll))
         self.poll_timer.start()
         QTimer(self, interval=200, timeout=self.guarded(self.render)).start()
+        # ✕ filling while held: each step drawn at once, not on the next 0.2 s tick (it's 0.8 s in
+        # all); and the hint to hold it, under the panel
+        redraw = self.guarded(lambda: self.render())
+        widget.close_hold.changed.connect(lambda _step: redraw())
+        widget.show_hint = self.show_hint
 
     def guarded(self, work):
         """A timer's work (it calls SteamVR): an error in it closes the panel (lost). Leaving the
@@ -2268,17 +2287,35 @@ class NarrationOverlay(QObject):
             self.pose[i][3] += self.SLIDE_GAIN * (self.pose[i][0] * dx + self.pose[i][1] * dy)
         self.apply_pose()
 
-    def show_note(self):
-        """The note under the panel while it can only slide. (One that fails is left out: it only
-        explains.)"""
+    def show_hint(self, text):
+        """A short hint under the panel (Hold ✕ to close), for NOTE_LINGER_MS, unless the note
+        that it can only slide is up (that one stays while it slides); another hint resets it."""
+        if self.note is not None and not self.hinting:
+            return
+        self.end_hint()
+        self.hinting = True
+        self.hint_shown = mine = self.hint_shown + 1
+        self.show_note(text)
+        QTimer.singleShot(self.NOTE_LINGER_MS, self.guarded(lambda: mine == self.hint_shown and self.end_hint()))
+
+    def end_hint(self):
+        if self.hinting:
+            self.end_note()
+
+    def show_note(self, text=None):
+        """The note under the panel while it can only slide, or text (show_hint). (One that fails
+        is left out: it only explains.) A slide's note takes a hint's place."""
+        if text is None:
+            self.end_hint()
         if self.note is not None:
             return
         try:
-            img = vrkit.note_image(
-                _("While Steam's keyboard is open, this panel only slides when you drag it. To move it closer, "
-                  "further away or turn it, use the bar under it.") if self.GRAB_PATCH.exists() else
-                _("While Steam's keyboard is open, this panel can only slide. Close the keyboard to move it "
-                  "closer, further away or turn it."))
+            if text is None:
+                text = (_("While Steam's keyboard is open, this panel only slides when you drag it. To move it "
+                          "closer, further away or turn it, use the bar under it.") if self.GRAB_PATCH.exists() else
+                        _("While Steam's keyboard is open, this panel can only slide. Close the keyboard to move it "
+                          "closer, further away or turn it."))
+            img = vrkit.note_image(text)
             path = str(self.tex_dir / "note.png")
             img.save(path, "PNG")
             self.note_aspect = img.height() / img.width()
@@ -2302,9 +2339,9 @@ class NarrationOverlay(QObject):
     def end_note(self):
         """The note goes, unless it's sliding again: destroyed, not hidden (SteamVR at times kept
         showing an overlay it was told to hide: Arrow Pad's hide_note)."""
-        if self.note is None or (self.drag is not None and self.drag[1] is None):
-            return
-        note, self.note = self.note, None
+        if self.note is None or (not self.hinting and self.drag is not None and self.drag[1] is None):
+            return                                  # (a hint goes even mid-slide: the slide's note takes its place)
+        note, self.note, self.hinting = self.note, None, False
         self.textures.forget(note)
         with contextlib.suppress(Exception):
             self.ov.destroyOverlay(note)

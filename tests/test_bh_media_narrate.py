@@ -508,6 +508,50 @@ class Narration(unittest.TestCase):
         overlay.close()
         self.assertFalse((self.panels / f"{overlay.key}.json").exists())
 
+    # ---- ✕ needs a hold, as on Arrow Pad (lib/holdclose.py): a click closed the panel, and
+    # stopped the reading, even when the press was aimed past it
+    def press_close(self, w, kind, on=True):
+        from PyQt6.QtCore import QEvent, QPointF, Qt
+        from PyQt6.QtGui import QMouseEvent
+        from PyQt6.QtWidgets import QApplication
+        b = w.close_hold.button
+        r = b.rect()
+        pos = QPointF(r.center()) if on else QPointF(r.right() + 20, r.center().y())
+        etype = {"press": QEvent.Type.MouseButtonPress, "release": QEvent.Type.MouseButtonRelease}[kind]
+        held = Qt.MouseButton.NoButton if kind == "release" else Qt.MouseButton.LeftButton
+        QApplication.sendEvent(b, QMouseEvent(etype, pos, QPointF(b.mapToGlobal(pos.toPoint())),
+                                              Qt.MouseButton.LeftButton, held, Qt.KeyboardModifier.NoModifier))
+
+    def test_close_needs_a_hold(self):
+        w = self.window(TWO)
+        w.show()
+        hints = []
+        with mock.patch.object(fs.holdclose, "tooltip", lambda b, text: hints.append(text)):
+            self.press_close(w, "press")
+            self.assertIn("#c0392b", w.close_hold.button.styleSheet())      # (filling with red)
+            self.press_close(w, "release")
+        self.assertTrue(w.isVisible())                                      # a click: still open
+        self.assertEqual(hints, ["Hold ✕ to close Narrate"])
+        self.assertEqual(w.close_hold.button.styleSheet(), "padding: 12px 14px; font-size: 20px;")   # (its own, back)
+        self.press_close(w, "press")
+        for _ in range(w.close_hold.steps):
+            w.close_hold.timer.timeout.emit()
+        self.assertFalse(w.isVisible())                                     # held: closed
+
+    def test_the_panel_draws_each_step_and_notes_the_hint(self):
+        w, overlay, ov = self.panel()
+        with mock.patch.object(overlay, "render", wraps=overlay.render) as render:
+            self.press_close(w, "press")
+            w.close_hold.timer.timeout.emit()
+            self.assertEqual(render.call_count, 2)                          # (pressed, then a step)
+        with mock.patch.object(overlay, "NOTE_LINGER_MS", 10):
+            self.press_close(w, "release")
+            self.assertIsNotNone(overlay.note)                              # (no tooltips in VR: a note)
+            self.assertTrue(overlay.hinting)
+            self.assertTrue(self.wait(lambda: overlay.note is None, 2))
+        self.assertFalse(overlay.hinting)
+        self.assertEqual(self.escaped, [])
+
 
 # A stand-in for pyopenvr: every call succeeds, and there's no dashboard and no controller.
 FAKE_OPENVR = '''from unittest import mock

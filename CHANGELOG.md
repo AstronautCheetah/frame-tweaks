@@ -17,6 +17,10 @@
   load on the Frame.
 
 ### Changed
+- **Hold ✕ to close, now with a fill (Arrow Pad, Narrate):** ✕ fills with red from left to right
+  while it's held and closes when it's full, after 0.8 seconds, so you can see how long is left.
+  Narrate's panel ✕ now needs the same hold (a click closed it, and stopped the reading, even when
+  the press was aimed past the panel); let go sooner and a note says to hold it.
 - **Newer versions, tried on a Frame:** Moonlight XR 1.5.0 (3D on the headset's GPU, 10-bit 3D,
   and the headset's microphone to a PC that accepts one, which you can turn off in its Settings,
   Audio; 1.4.0 before it pauses the Wireless Adapter hotspot while streaming over home Wi-Fi when
