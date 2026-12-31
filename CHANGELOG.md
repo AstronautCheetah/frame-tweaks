@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.9.0 (2026-12-31)
 
 ### Added
 - **Release stuck Bluetooth keys** (Hardware, Bugfixes): a Bluetooth keyboard or mouse that loses
