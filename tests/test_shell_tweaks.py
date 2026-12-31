@@ -170,6 +170,10 @@ class PerfOverlay(Home):
     user service is enabled, which its installer's `systemctl --user enable` can't do from a
     desktop-mode terminal; Show (run.sh) enables it, starts it while SteamVR runs, and shows or
     hides a running panel. systemctl, notify-send and gtk-launch are stand-ins writing a log."""
+    # (the version Frame Tweaks tested, as lib/tested-versions has it: a bump there kept failing here)
+    TESTED = next(line.split("=", 1)[1] for line in (ROOT / "lib/tested-versions").read_text().splitlines()
+                  if line.startswith("link-perf-overlay="))
+
     def setUp(self):
         super().setUp()
         self.log = self.home / "calls.log"
@@ -192,7 +196,7 @@ class PerfOverlay(Home):
     def installed(self, service=True, enabled=False):
         prog = self.home / ".local/bin/frame-perf-overlay"
         prog.parent.mkdir(parents=True, exist_ok=True)
-        prog.write_text('#!/bin/bash\n[ "$1" = --version ] && echo "frame-perf-overlay 0.3.2"\n')
+        prog.write_text(f'#!/bin/bash\n[ "$1" = --version ] && echo "frame-perf-overlay {self.TESTED.lstrip("v")}"\n')
         prog.chmod(0o755)
         if service:
             unit = self.home / ".config/systemd/user/frame-perf-overlay.service"
@@ -224,7 +228,7 @@ class PerfOverlay(Home):
         self.installed(enabled=True)
         r = self.run_script("perf-overlay/status.sh")
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-        self.assertEqual(r.stdout.strip(), "ok       installed by its own installer: the version Frame Tweaks tested (v0.3.2)")
+        self.assertEqual(r.stdout.strip(), f"ok       installed by its own installer: the version Frame Tweaks tested ({self.TESTED})")
 
     def test_status_while_steamvr_runs_without_it(self):
         """Closed from its dashboard (exit 3, filed as failed by systemd) isn't a failure; another

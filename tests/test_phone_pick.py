@@ -518,6 +518,29 @@ class PhonePick(unittest.TestCase):
         self.assertNotIn("phone-touch 10.0.0.5", log)
 
 
+    ICON_SCRCPY = 'echo "scrcpy icon=$(readlink "$SCRCPY_ICON_DIR/scrcpy.png") gone=$(readlink "$SCRCPY_ICON_DIR/disconnected.png")" >> "$HOME/log"; exit 0'
+
+    def test_the_window_has_android_mirrors_icon(self):
+        """The mirror window shows Android Mirror's icon, not scrcpy's logo: SteamVR's bar of running
+        windows takes the window's own icon, which scrcpy loads from SCRCPY_ICON_DIR/scrcpy.png; its
+        disconnected picture stays scrcpy's (Homebrew's share/scrcpy beside its bin)."""
+        home = Path(self.tmp.name)
+        icon = home / ".local/share/icons/hicolor/256x256/apps/frame-tweaks-phone.png"
+        icon.parent.mkdir(parents=True)
+        icon.write_bytes(b"png")
+        share = home / ".local/share/scrcpy"                # (the stub is in .local/bin: share is its ../share)
+        share.mkdir(parents=True)
+        (share / "disconnected.png").write_bytes(b"png")
+        _, log, _ = self.run_phone([("Pixel 9", "10.0.0.5", 4000)], conf='PHONE="Pixel 9"\n', extra={"scrcpy": self.ICON_SCRCPY})
+        line = next(l for l in log.splitlines() if l.startswith("scrcpy icon="))
+        self.assertEqual(line, f"scrcpy icon={icon} gone={(home / '.local/bin/../share/scrcpy/disconnected.png')}")
+
+    def test_the_window_has_scrcpys_icon_without_ours(self):
+        _, log, _ = self.run_phone([("Pixel 9", "10.0.0.5", 4000)], conf='PHONE="Pixel 9"\n',
+                                   extra={"scrcpy": 'echo "scrcpy dir=${SCRCPY_ICON_DIR:-none}" >> "$HOME/log"; exit 0'})
+        self.assertIn("scrcpy dir=none", log)
+
+
 class AutoDisconnect(unittest.TestCase):
     """A mirror left on drained the phone's battery overnight: after PHONE_TIMEOUT minutes it asks
     (a minute) whether to keep it on, and with no answer closes the mirror and disconnects. The
@@ -691,30 +714,6 @@ class Uninstall(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-
-
-class WindowIcon(PhonePick):
-    """The mirror window shows Android Mirror's icon, not scrcpy's logo: SteamVR's bar of running
-    windows takes the window's own icon, which scrcpy loads from SCRCPY_ICON_DIR/scrcpy.png; its
-    disconnected picture stays scrcpy's (Homebrew's share/scrcpy beside its bin)."""
-    SCRCPY = 'echo "scrcpy icon=$(readlink "$SCRCPY_ICON_DIR/scrcpy.png") gone=$(readlink "$SCRCPY_ICON_DIR/disconnected.png")" >> "$HOME/log"; exit 0'
-
-    def test_its_own_icon(self):
-        home = Path(self.tmp.name)
-        icon = home / ".local/share/icons/hicolor/256x256/apps/frame-tweaks-phone.png"
-        icon.parent.mkdir(parents=True)
-        icon.write_bytes(b"png")
-        share = home / ".local/share/scrcpy"                # (the stub is in .local/bin: share is its ../share)
-        share.mkdir(parents=True)
-        (share / "disconnected.png").write_bytes(b"png")
-        _, log, _ = self.run_phone([("Pixel 9", "10.0.0.5", 4000)], conf='PHONE="Pixel 9"\n', extra={"scrcpy": self.SCRCPY})
-        line = next(l for l in log.splitlines() if l.startswith("scrcpy icon="))
-        self.assertEqual(line, f"scrcpy icon={icon} gone={(home / '.local/bin/../share/scrcpy/disconnected.png')}")
-
-    def test_scrcpys_own_without_ours(self):
-        _, log, _ = self.run_phone([("Pixel 9", "10.0.0.5", 4000)], conf='PHONE="Pixel 9"\n',
-                                   extra={"scrcpy": 'echo "scrcpy dir=${SCRCPY_ICON_DIR:-none}" >> "$HOME/log"; exit 0'})
-        self.assertIn("scrcpy dir=none", log)
 
 
 class MirrorDidntStart(PhonePick):
