@@ -35,6 +35,8 @@
   window hadn't opened and offered the simple checklist instead. After Close it still read the
   controller's buttons and sent hover ticks through SteamVR's connection, which it had just
   closed. Nothing calls SteamVR after Close now.
+- **Android Mirror's window has its own icon** in SteamVR's bar of open windows (and desktop
+  mode's taskbar): Android Mirror's, where it showed scrcpy's logo.
 - **Sleep when idle in VR left the Frame unable to wake:** it now sleeps the way the power button
   does, through Steam, which gets ready for it first. The one time it put the Frame to sleep with
   the system's own command alone, the Frame didn't wake and started afresh. That command is kept

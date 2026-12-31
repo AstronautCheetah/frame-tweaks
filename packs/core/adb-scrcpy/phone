@@ -282,6 +282,19 @@ if [ -x "$HOME/.local/bin/capped" ]; then cap=("$HOME/.local/bin/capped" scrcpy 
 elif command -v systemd-run >/dev/null && systemctl --user show-environment >/dev/null 2>&1; then
     cap=(systemd-run --user --scope --quiet --collect --slice=app-ftmirror.slice --)
 fi
+# The window's icon: Android Mirror's, not scrcpy's logo. SteamVR's bar of running windows (and
+# desktop mode's taskbar) shows the window's own icon (_NET_WM_ICON), and scrcpy takes it from
+# SCRCPY_ICON_DIR/scrcpy.png; the picture it shows after the phone disconnects,
+# disconnected.png, is looked for there too, so that one stays scrcpy's own. (In the runtime
+# folder: links only, made again each time, gone at logout. Without our icon, scrcpy's as before.)
+mirror_icon() {
+    local icon="$HOME/.local/share/icons/hicolor/256x256/apps/frame-tweaks-phone.png" dir="$RUN/ftmirror-icons" own
+    [ -f "$icon" ] && mkdir -p "$dir" 2>/dev/null || return 0
+    own="$(dirname "$(readlink -f "$(command -v scrcpy)")")/../share/scrcpy"
+    ln -sfn "$icon" "$dir/scrcpy.png"
+    if [ -f "$own/disconnected.png" ]; then ln -sfn "$own/disconnected.png" "$dir/disconnected.png"; else rm -f "$dir/disconnected.png"; fi
+    export SCRCPY_ICON_DIR="$dir"
+}
 MAX=1920                                   # the window: fits the Steam session's 1920x1080 screen
 # The stream: no larger than VR shows it (the upright window is 1080 tall). scrcpy already shows
 # only the newest picture, so a delay is pictures still on their way: the wireless connection
@@ -460,6 +473,7 @@ If the phone forgot the Frame (or it's a new phone), pair them again." "${PHONE_
     fi
     # The title is how the dashboard patches recognise the mirror window.
     splash "$(t 'Starting the mirror…')"
+    mirror_icon
     # shellcheck disable=SC2046   # (one word or none, each)
     "${cap[@]}" scrcpy -s "$dev" --video-bit-rate="$BIT_RATE" --max-size="$STREAM_MAX" --max-fps="$MAX_FPS" \
         $(clipboard) $(audio) --window-title="Android Mirror" "$@" >"$SCRCPY_LOG" 2>&1 &
