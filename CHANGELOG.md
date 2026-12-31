@@ -31,6 +31,10 @@
   again, about 650 MB, when it's next applied.
 
 ### Fixed
+- **"package ydotool not found" when the network dropped:** a tweak that installs an Arch Linux
+  ARM package (ydotool, Android Mirror's adb) said its package wasn't found when the download of
+  the package list failed, as it does when the Frame moves to another access point. It now
+  retries each download, and says the mirrors didn't answer when that's what happened.
 - **Closing the Frame Tweaks window in VR could crash it**, and a message then said the full
   window hadn't opened and offered the simple checklist instead. After Close it still read the
   controller's buttons and sent hover ticks through SteamVR's connection, which it had just

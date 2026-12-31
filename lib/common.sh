@@ -293,17 +293,23 @@ alarm_fetch() {
     # Newest <name> package from Arch Linux ARM, verified against ALARM's build key (shipped in
     # lib/keys, fingerprint 68B3537F39A313B3E574D06777193F152BDBE6A6) before it's unpacked.
     # (Over HTTPS only, redirects included: --proto.)
-    local repo=$1 name=$2 dest=$3 file t mirror https=(--proto '=https' --proto-redir '=https')
+    # (A retry for each download: the repository's listing is about 4 MB, and a Frame that roams
+    # to another access point meanwhile drops it. A listing that didn't come at all is no
+    # network, said as such: it used to read "not found", as if the package had gone.)
+    local repo=$1 name=$2 dest=$3 file='' t mirror listing reached='' https=(--proto '=https' --proto-redir '=https')
+    local retry=(--retry 2 --retry-all-errors --retry-delay 3)
     for mirror in "$ALARM_MIRROR" $ALARM_FALLBACK; do
-        file=$(curl "${https[@]}" -fsSL --max-time 20 "$mirror/$repo/" |
-            grep -oE "\"$name-[0-9][^\"/]*-aarch64\.pkg\.tar\.(xz|zst)\"" | tr -d '"' | sort -V | tail -1) || true
+        listing=$(curl "${https[@]}" "${retry[@]}" -fsSL --max-time 30 "$mirror/$repo/") || continue
+        reached=1
+        file=$(grep -oE "\"$name-[0-9][^\"/]*-aarch64\.pkg\.tar\.(xz|zst)\"" <<<"$listing" | tr -d '"' | sort -V | tail -1) || true
         [ -n "$file" ] && break
     done
+    [ -n "$reached" ] || die "$(t "Arch Linux ARM's mirrors didn't answer for %s (no network, or it dropped for a moment): try again" "$name")"
     [ -n "$file" ] || die "package $name not found in ALARM $repo"
     say "$(t 'Fetching %s' "$file")"
     t=$(mktemp -d)
-    curl "${https[@]}" -fsSL -o "$t/$file" "$mirror/$repo/$file" &&
-        curl "${https[@]}" -fsSL -o "$t/$file.sig" "$mirror/$repo/$file.sig" ||
+    curl "${https[@]}" "${retry[@]}" -fsSL -o "$t/$file" "$mirror/$repo/$file" &&
+        curl "${https[@]}" "${retry[@]}" -fsSL -o "$t/$file.sig" "$mirror/$repo/$file.sig" ||
         { rm -rf "$t"; die "download of $file failed"; }
     gpgv --keyring "$REPO_DIR/lib/keys/archlinuxarm.gpg" "$t/$file.sig" "$t/$file" 2>/dev/null ||
         { rm -rf "$t"; die "$file: bad or missing Arch Linux ARM signature; not installing it"; }

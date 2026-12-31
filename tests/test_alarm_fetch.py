@@ -174,6 +174,14 @@ class AlarmFetch(unittest.TestCase):
         (self.serve / "extra/listing.html").write_text('<a href="other-1.0-1-aarch64.pkg.tar.zst">x</a>\n')
         self.assertRefused(self.fetch(), "package hello not found in ALARM extra")
 
+    def test_no_listing_at_all_says_the_network_not_not_found(self):
+        """No mirror answered (a Frame roaming to another access point as an update began): it
+        said "package ydotool not found in ALARM extra", as if Arch Linux ARM had dropped it."""
+        (self.serve / "extra").rmdir()                         # (every listing fails: curl's exit 22)
+        r = self.fetch()
+        self.assertRefused(r, "Arch Linux ARM's mirrors didn't answer for hello")
+        self.assertNotIn("not found", r.stderr)
+
     def test_signed_package_for_another_architecture_is_refused(self):
         """A signed build for another architecture (Arch Linux ARM builds armv7h too) served under
         an aarch64 name is refused (its .PKGINFO says so), and so is one that doesn't say. "any"

@@ -2407,6 +2407,11 @@ msgid "Active now."
 msgstr ""
 
 #: lib/common.sh
+msgid ""
+"Arch Linux ARM's mirrors didn't answer for %s (no network, or it dropped for a moment): try again"
+msgstr ""
+
+#: lib/common.sh
 msgid "Could not save the setting in %s."
 msgstr ""
 
