@@ -2,8 +2,8 @@
 # release was tested with. The weekly upstream check (dev/check-upstream.sh) opens an issue when
 # upstream moves past them; scrcpy's major version is also enforced by adb-scrcpy/phone-touch
 # (SCRCPY_TESTED); for the others, installs keep a working copy if a new build won't run here.
-scrcpy=5.0.1
-android-tools=37.0.0.p1-1
+scrcpy=5.1
+android-tools=37.0.1-1
 ydotool=1.0.4-3
 # What SteamOS provides (the Frame: 0.4.5 build 20261007, the same on 0.5.6 build 20261022): an Arch Linux ARM build needing more is
 # flagged before anyone installs it. The oldest SteamOS still in use sets these: 0.5.8 (build
@@ -15,8 +15,7 @@ steamos-glibcxx=3.4.34
 # installs this version; a newer one is offered on its row as not yet tested, and ./install.sh
 # update moves what's installed at the tested version to a new one set here.
 link-recline=v1.4.1
-link-full-keyboard=0.20.0
-link-perf-overlay=v0.3.2
-link-knockthru=v1.3.0
-# (Cuff has no releases yet: the commit tested, whole, as its link downloads it by commit)
+link-full-keyboard=0.21.0
+link-perf-overlay=v0.4.0
+link-knockthru=v1.4.1
 link-frame-passthrough-pip=v0.9.1
