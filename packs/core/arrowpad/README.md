@@ -60,8 +60,9 @@ It sets up [ydotool](../ydotool/) (the helper it types through) and a private co
 **Arrow Pad**, in Steam's VR "+" menu and the desktop's app menu, opens the pad as its own
 SteamVR panel, like Full Keyboard. It shows while the dashboard is open; point at a key and pull
 the trigger to press it. With **Over VR apps** on (its settings), it also stays up while a VR app
-runs with the dashboard closed, such as [Moonlight XR](../../integrations/moonlight-xr/)'s screen,
-whose stream then gets its keys.
+runs with the dashboard closed, such as Steam's theater for a flat game. (For a PC streamed with
+[Moonlight XR](../../integrations/moonlight-xr/), use Moonlight's own keyboard: see
+[Over VR apps](#settings).)
 
 The pad can also open inside desktop mode, as an always-on-top window: run `arrowpad --desktop`
 (in Konsole, say), or show **Arrow Pad (desktop window)** in the desktop's menu with KDE's Menu
@@ -182,7 +183,10 @@ the controller haptics (**Off**, **Light**, **Normal**), and on the VR pad **Ove
 **Over VR apps.** Off, the VR pad shows only with the dashboard, as Full Keyboard does. On, it
 stays up while a VR app runs with the dashboard closed too: Moonlight XR's screen, a game, Steam's
 theater for a flat game. There it stays where it was (Reset puts it in front of you), and its keys
-go to whatever has the keyboard: Moonlight XR passes them to your PC. Point at it and SteamVR's
+go to whatever has the keyboard. **Not to a PC streamed with Moonlight XR:** while you point at the
+pad, Moonlight XR lets go of the keyboard, so the key goes to desktop mode's window instead. Use its
+own headset keyboard there (**Y**; Settings, Input, Headset keyboard size: Full has the arrows, Esc
+and F-keys). Point at it and SteamVR's
 laser appears, as with the dashboard; while it does, the controllers work the pad, not the app,
 which gets them back as soon as you point away. It covers part of the view in a VR game, so leave
 it off unless you need it there.

@@ -9,8 +9,8 @@
   button held 15 seconds with no word from its device is now let go, as Arrow Pad's Unstick does,
   and desktop mode's hold on the input is given back if it took it meanwhile.
 - **Arrow Pad: Over VR apps** (a VR-pad setting, off by default): the pad stays up while a VR app
-  has the view, Moonlight XR's screen for one, so its keys reach the app (Moonlight XR passes them
-  on to the PC). The lasers come up when you point at the pad and the app gets the controllers
+  has the view, Steam's theater for a flat game, say. Its keys don't reach a PC streamed with
+  Moonlight XR, which has a keyboard of its own (Y). The lasers come up when you point at the pad and the app gets the controllers
   back when you point away. **Reset** puts the pad in front of you.
 - **Android Mirror:** a choice of where the phone's sound plays (in the headset, as before; on the
   phone; or both, on Android 13 and later), and 15 fps as the mirror's frame rate, for a lighter
