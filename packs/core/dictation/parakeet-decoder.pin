@@ -1,7 +1,7 @@
 # Parakeet TDT 0.6B v3 (NVIDIA, CC-BY-4.0; ONNX export by istupakov), its decoder (int8): this file from this exact
 # Hugging Face revision, checked against this SHA256. Downloaded only when Parakeet is chosen.
-version=2b137ccb
-url=https://huggingface.co/istupakov/parakeet-tdt-0.6b-v3-onnx/resolve/2b137ccbd5ba5421c1e1391a227af0ab94a9beb5/decoder_joint-model.int8.onnx
-sha256=d72f8bc415771d70a03ce0bc5cb4d585ea1affb38d6c8177b44552915e5863b6
+version=14bad591
+url=https://huggingface.co/istupakov/parakeet-tdt-0.6b-v3-onnx/resolve/14bad591109f9512ad41f964d38c55b3c5d4a67e/decoder_joint-model.int8.onnx
+sha256=4a4a463225c6fb65618ce2d26b4a38e825a372a170b7dcbc1cd23a3e6d6dc5b0
 latest=https://huggingface.co/api/models/istupakov/parakeet-tdt-0.6b-v3-onnx/revision/main
 nomirror=a part of the model the encoder pin has no copy of either

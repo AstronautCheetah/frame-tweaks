@@ -1,7 +1,7 @@
 # Parakeet TDT 0.6B v3 (NVIDIA, CC-BY-4.0; ONNX export by istupakov), its encoder (int8): this file from this exact
 # Hugging Face revision, checked against this SHA256. Downloaded only when Parakeet is chosen.
-version=2b137ccb
-url=https://huggingface.co/istupakov/parakeet-tdt-0.6b-v3-onnx/resolve/2b137ccbd5ba5421c1e1391a227af0ab94a9beb5/encoder-model.int8.onnx
-sha256=e8d4ad9e39f32d3fa75d7b688bd125fb9e4e471f84ef633254d8407982c80642
+version=14bad591
+url=https://huggingface.co/istupakov/parakeet-tdt-0.6b-v3-onnx/resolve/14bad591109f9512ad41f964d38c55b3c5d4a67e/encoder-model.int8.onnx
+sha256=9aae7296cc0207f48dab8f983a8a359ec21cf7bdc224d0e70af1a817681cc441
 latest=https://huggingface.co/api/models/istupakov/parakeet-tdt-0.6b-v3-onnx/revision/main
 nomirror=650 MB; chosen in Settings, so Whisper still works when Hugging Face doesn't

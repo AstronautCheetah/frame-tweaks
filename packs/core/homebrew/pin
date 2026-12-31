@@ -1,11 +1,11 @@
 # Homebrew's installer script, pinned to a reviewed commit and checked against this hash before
 # it runs (it's run with your sudo password). Homebrew itself then verifies what it installs.
 # Bump with dev/check-pins.sh after reading the new commits.
-version=2026-12-04+1ab2a26
-url=https://raw.githubusercontent.com/Homebrew/install/1ab2a262b99a9ad41ad610719358647902ede66a/install.sh
+version=2026-12-30+d76ed6a
+url=https://raw.githubusercontent.com/Homebrew/install/d76ed6a2cee071ed104b97d56dd728fb42db1aef/install.sh
 sha256=1a3e980f037257256f665a6dd3a67091d6f760e62459ea73c1bbd2e454c6530b
-rev=1ab2a262b99a9ad41ad610719358647902ede66a
+rev=d76ed6a2cee071ed104b97d56dd728fb42db1aef
 latest=https://api.github.com/repos/Homebrew/install/commits/HEAD
 mirror=https://github.com/AstronautCheetah/frame-tweaks/releases/download/mirror/1a3e980f0372-install.sh
 license=BSD-2-Clause (Homebrew/install)
-license_file=https://raw.githubusercontent.com/Homebrew/install/1ab2a262b99a9ad41ad610719358647902ede66a/LICENSE.txt
+license_file=https://raw.githubusercontent.com/Homebrew/install/d76ed6a2cee071ed104b97d56dd728fb42db1aef/LICENSE.txt

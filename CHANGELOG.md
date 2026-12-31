@@ -25,8 +25,9 @@
   and the headset's microphone to a PC that accepts one, which you can turn off in its Settings,
   Audio; 1.4.0 before it pauses the Wireless Adapter hotspot while streaming over home Wi-Fi when
   nothing uses it), PyQt6 6.12.2, protobuf 7.37.1, the openvr bindings 2.18.401 (OpenVR
-  2.18.4), onnx-asr 0.13.0 and flatbuffers 26.12.11. Dictation's Parakeet model moves to its
-  newer export (more accurate, and faster on the Frame); a Parakeet already set up downloads it
+  2.18.4), onnx-asr 0.13.0, flatbuffers 26.12.11 and numpy 2.6.0. Dictation's Parakeet model
+  moves to its newer export (more accurate, and faster on the Frame), with its fix of
+  2026-12-23 for an accuracy loss on some processors; a Parakeet already set up downloads it
   again, about 650 MB, when it's next applied.
 
 ### Fixed
