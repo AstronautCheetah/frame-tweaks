@@ -1617,7 +1617,9 @@ class Window(ApplyChanges, ControllerInput, QWidget):
 
     def closeEvent(self, ev):
         if self.vr_buttons:
-            self.vr_buttons.close()
+            if getattr(self, "vr_timer", None):
+                self.vr_timer.stop()
+            self.vr_buttons.close()                 # (after it: no button reads, no haptic ticks)
         self.collector.stop()                       # (the jobs it would look at are cancelled now)
         self.pool.shutdown(wait=False, cancel_futures=True)
         for proc in self.findChildren(QProcess):    # (stopped as the window goes: their finished

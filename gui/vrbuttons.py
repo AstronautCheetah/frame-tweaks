@@ -77,7 +77,12 @@ class VRButtons:
             pass
 
     def close(self):
-        if self.started:
+        """SteamVR's connection ends: nothing reads the buttons or pulses after this. (A call after
+        shutdown goes through openvr's interface tables into a closed vrclient and crashes the
+        whole window, SIGSEGV, not an exception: the window's timer and its hover ticks called in
+        just after a Close, and install.sh then said the window hadn't opened.)"""
+        started, self.started, self.ok = self.started, False, False
+        if started:
             try:
                 self.vr.shutdown()
             except Exception:

@@ -2023,6 +2023,22 @@ class ControllerButtons(unittest.TestCase):
         b.haptic("press")
         self.fake.VRSystem.return_value.triggerHapticPulse.assert_called_once_with(2, 0, 3999)
 
+    def test_nothing_calls_steamvr_after_close(self):
+        """A call after openvr's shutdown crashes the window (SIGSEGV in openvr's ctypes tables):
+        its 30 Hz timer and the hover ticks went on just after Close, on a Frame (2026-12-30)."""
+        b = self.buttons(self.handlers)
+        b.poll(True)
+        b.close()
+        self.fake.shutdown.assert_called_once()
+        self.held.add("button_b")
+        with mock.patch.object(self.vrbuttons.vrkit, "direct_pulse") as pulse:
+            b.poll(True)
+            b.haptic("hover")
+        pulse.assert_not_called()
+        self.assertEqual(self.calls, [])
+        b.close()                                           # (a second Close: no second shutdown)
+        self.fake.shutdown.assert_called_once()
+
 
 class NoPassword(unittest.TestCase):
     """A user without a password (a new Frame's) can't install what asks for the sudo password:
